@@ -1595,7 +1595,7 @@ let hW=0;const W9={flash:0,cd:0,ready:false},T9=new THREE.Vector3();
  W9.beamGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#ffe0a0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));W9.beamGlow.scale.setScalar(26);W9.beamGlow.position.y=2;G.add(W9.beamGlow);
  W9.beamL=new THREE.PointLight('#ffd49a',0,120,1.2);W9.beamL.position.y=10;G.add(W9.beamL);
  /* 갈라진 구름 틈의 햇빛 */
- W9.sb=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#ffe2a0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));W9.sb.scale.set(200,150,1);W9.sb.position.set(0,92,105);G.add(W9.sb);
+ W9.sb=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#ffe2a0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));W9.sb.scale.set(46,46,1);W9.sb.position.set(0,62,92);G.add(W9.sb);
  W9.sbL=new THREE.PointLight('#ffd9a0',0,320,.8);W9.sbL.position.set(0,80,60);G.add(W9.sbL);
  /* 점 효과: 금빛 창끝, 붉은 눈, 충돌 불꽃, 금빛 물결, 흩어지는 어둠 */
  const pts=(n,col,size,blend=true)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));const p=new THREE.Points(g,new THREE.PointsMaterial({map:flyTex,color:col,size,transparent:true,opacity:0,blending:blend?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,fog:false}));p.frustumCulled=false;G.add(p);return p};
@@ -1637,7 +1637,7 @@ let hW=0;const W9={flash:0,cd:0,ready:false},T9=new THREE.Vector3();
  W9.light=[];for(const sx of[-1,1])for(let r=0;r<8;r++)for(let c=0;c<8;c++)W9.light.push({x:sx*(4+c*2.2)+(R()-.5)*.3,z:-28-r*2.4+(R()-.5)*.3,r,s:.95+R()*.1,ph:R()*60});
  W9.light.push({x:0,z:-24.5,r:-1,s:1.15,ph:0,gen:1});/* 장군 */
  W9.dark=[];for(let r=0;r<10;r++)for(let c=0;c<18;c++)W9.dark.push({x:(c-8.5)*2.3+(R()-.5)*.4,z:30+r*2.4+(R()-.5)*.4,r,s:.95+R()*.15,ph:R()*60,d:0});
- W9.dark.forEach(d=>d.d=Math.hypot(d.x,d.z));
+ W9.dark.forEach(d=>{d.d=Math.hypot(d.x,d.z);if(d.r<2&&R()<.45)d.fall=H9.march+8+R()*52});W9.light.forEach(l=>{if(l.r>=0&&l.r<2&&R()<.12)l.fall=H9.march+12+R()*48});
  W9.sword=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.12,2.4,.04).translate(0,1.2,0),new THREE.MeshBasicMaterial({color:'#fff1c8'}));W9.sword.add(b);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#ffd890',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gl.scale.set(1.1,3,1);gl.position.y=1.3;W9.sword.add(gl)}W9.sword.visible=false;G.add(W9.sword);
  function build9(){if(W9.ready)return;const A=army.geo9;W9.ready=true;
@@ -1666,7 +1666,7 @@ function holy9Frame(t,dt,el,on,beat){
   _c.set('#3a2230').lerp(T9c.set('#f0b070'),gold).lerp(T9c.set('#8a6aa0'),X.flash*.4*S);X.skyU.hor.value.copy(_c);
   scene.fog.color.lerp(_c.set('#2a1e28').lerp(T9c.set('#9c8078'),gold),w);
   X.groundM.emissiveIntensity=(.7+beat*.3+.3*Math.sin(el*1.7))*(1-gold*.6);
-  X.fires.forEach((f,i)=>{const fl=1+Math.sin(el*9+f.ph)*.12+Math.sin(el*23+f.ph)*.07;f.f.scale.set(3*fl,4.5*fl,1)});X.fireL.forEach((L,i)=>L.intensity=w*(1+Math.sin(el*7+i)*.2)*(1-gold*.5));
+  X.fires.forEach((f,i)=>{const fl=1+Math.sin(el*9+f.ph)*.12+Math.sin(el*23+f.ph)*.07;f.f.scale.set(3*fl,4.5*fl,1);f.f.material.opacity=1-gold;f.f.visible=gold<.98});X.fireL.forEach((L,i)=>L.intensity=w*(1+Math.sin(el*7+i)*.2)*(1-gold*.5));
   W9.flagU.uT.value=el;X.craters.forEach(c=>c.gl.material.opacity=(.45+.2*Math.sin(el*1.3+c.ph)+beat*.15)*(1-gold*.5));
   X.smoke.forEach(m=>{const u=(m.u+el*.05)%1;m.s.position.set(m.b.x+Math.sin(el*.3+m.ph)*u*3+u*6,2+u*26,m.b.z+u*2);m.s.scale.setScalar(3+u*12);m.s.material.opacity=w*.55*Math.sin(u*Math.PI)*(1-gold*.6)});
   X.mist.forEach(m=>{m.s.position.set(m.x+Math.sin(el*.04+m.ph)*10,1.6+Math.sin(el*.2+m.ph)*.4,m.z+Math.cos(el*.035+m.ph)*8);m.s.material.opacity=w*(.13+.04*Math.sin(el*.3+m.ph))*(1-gold*.4);m.s.material.color.set('#5a4a6a').lerp(T9c.set('#c8a070'),gold)});
@@ -1675,7 +1675,7 @@ function holy9Frame(t,dt,el,on,beat){
   const cin=ss(0,6,t),sp=ss(H9.split,H9.split+9,t);
   X.cl.forEach(c=>{const s=c.s,dx=Math.sign(c.x)||1;s.position.set(c.x+Math.sin(el*.06+c.ph)*5+dx*sp*(90+Math.abs(c.x)*.4),c.y+Math.sin(el*.09+c.ph)*2,c.z+Math.cos(el*.05+c.ph)*5);
    s.material.opacity=w*cin*(1-sp)*.95;s.material.color.set('#3a2e48').lerp(T9c.set('#a892d6'),X.flash*.7)});
-  X.sb.material.opacity=w*gold*(.85+.1*Math.sin(el*1.3));X.sbL.intensity=w*gold*2.4;
+  X.sb.material.opacity=w*gold*(.75+.1*Math.sin(el*1.3));X.sbL.intensity=w*gold*2.4;
   /* 빛기둥 + 섬광 */
   const bA=ss(H9.beam,H9.beam+1.5,t)*(1-ss(H9.sun+4,H9.sun+14,t));X.beamU.uA.value=w*bA*(1+beat*.3);X.beamU.uT.value=el;X.beam.visible=bA>.003;X.beam.scale.set(1+bA*.3,140*ss(H9.beam,H9.beam+.8,t)+.01,1+bA*.3);
   X.beamGlow.material.opacity=w*bA;X.beamL.intensity=w*bA*4;
@@ -1684,25 +1684,33 @@ function holy9Frame(t,dt,el,on,beat){
   if(on&&sk>=0&&sk<2.4)warpVeil.material.opacity=Math.max(warpVeil.material.opacity,(sk<.12?sk/.12:Math.exp(-(sk-.12)*2))*.8);
   /* 군대 */
   if(!X.ready)return;
-  armyU.uRaise.value=ss(H9.raise+1,H9.raise+2.4,t);armyU.uBow.value=0;
+  armyU.uRaise.value=ss(H9.raise+1,H9.raise+2.4,t)*(1-ss(H9.march,H9.march+2,t));armyU.uBow.value=0;
   const adv=ss(H9.adv,H9.advEnd,t),dm=new THREE.Object3D(),HID=new THREE.Matrix4().makeScale(0,0,0);
-  const LT=X.tips.geometry.attributes.position.array,LP=[];
-  X.light.forEach((s,i)=>{const ch=ss(H9.march+Math.max(0,s.r)*.15,H9.march+3+Math.max(0,s.r)*.15,t);let z=s.z+adv*8+ch*18,x=s.x,y=0;
-   const clash=ch>.98&&t<H9.split&&s.r<2?1:0;if(clash){x+=Math.sin(el*7+s.ph)*.25;z+=Math.sin(el*9+s.ph*2)*.4}
-   const moving=(t>H9.adv&&t<H9.advEnd)||(ch>0&&ch<.98)||clash;X.lm.forEach(o=>o.W.array[i]+=((moving?1:0)-o.W.array[i])*Math.min(1,dt*6));
-   dm.position.set(x,y,z);dm.rotation.set(0,0,0);dm.scale.setScalar(s.s);dm.updateMatrix();X.lm.forEach((o,k)=>{if(s.gen&&k>0)o.m.setMatrixAt(i,HID);else o.m.setMatrixAt(i,dm.matrix)});
-   s.cx=x;s.cz=z;if(s.gen){LP.gen=[x,z];LT[i*3+1]=-50}else{LT[i*3]=x-.67*s.s;LT[i*3+1]=(5.3+armyU.uRaise.value*1.25)*s.s;LT[i*3+2]=z+.22}});
+  const LT=X.tips.geometry.attributes.position.array,LP=[],Mb=new THREE.Matrix4(),Ms=new THREE.Matrix4(),Mr=new THREE.Matrix4(),Mt=new THREE.Matrix4(),tipV=new THREE.Vector3();
+  /* 창: 손(-.67,2.3,.22)을 축으로 앞으로 눕히고(a), 찌를 때 앞으로 내밂(th) */
+  const spear=(a,th)=>{Ms.makeTranslation(0,0,th).multiply(Mt.makeTranslation(-.67,2.3,.22)).multiply(Mr.makeRotationX(a)).multiply(Mt.makeTranslation(.67,-2.3,-.22));return Ms};
+  const fight=(s,ch,side)=>{/* 앞 3줄은 창을 수평으로, 뒷줄은 비스듬히. 맞붙으면 각자 박자로 찌름. 일부는 쓰러짐 */
+   const front=s.r>=0&&s.r<3,lv=ch*(front?1.45:.5),clash=ch>.98&&t<H9.split+(side?0:30);
+   const th=clash&&front?Math.pow(Math.max(0,Math.sin(el*(5+(s.ph%3))+s.ph)),3)*1.3:0;
+   const fk=s.fall!=null?ss(s.fall,s.fall+.9,t):0;return{lv,th,fk,clash}};
+  X.light.forEach((s,i)=>{const ch=ss(H9.march+Math.max(0,s.r)*.15,H9.march+3+Math.max(0,s.r)*.15,t);let z=s.z+adv*8+ch*19,x=s.x;
+   const F=fight(s,ch,0);if(F.clash&&s.r<3){x+=Math.sin(el*1.3+s.ph)*.3;z+=Math.sin(el*1.1+s.ph*2)*.3}
+   const moving=(t>H9.adv&&t<H9.advEnd)||(ch>0&&ch<.98)||(F.clash&&s.r<3&&F.fk<.5);X.lm.forEach(o=>o.W.array[i]+=((moving?1:0)-o.W.array[i])*Math.min(1,dt*6));
+   dm.position.set(x,0,z+F.th*.3);dm.rotation.set(F.th*.12-F.fk*1.45,0,0);dm.scale.setScalar(s.s);dm.updateMatrix();Mb.copy(dm.matrix);
+   X.lm[0].m.setMatrixAt(i,Mb);X.lm[1].m.setMatrixAt(i,s.gen?HID:Mb);const SM=Mb.clone().multiply(spear(F.lv,F.th));X.lm[2].m.setMatrixAt(i,s.gen?HID:SM);
+   s.cx=x;s.cz=z;if(s.gen){LP.gen=[x,z];LT[i*3+1]=-50}else{tipV.set(-.67,5.45,.22).applyMatrix4(SM);LT[i*3]=tipV.x;LT[i*3+1]=F.fk>.5?-50:tipV.y+armyU.uRaise.value*1.25*s.s;LT[i*3+2]=tipV.z}});
   X.lm.forEach(o=>{o.m.instanceMatrix.needsUpdate=true;o.W.needsUpdate=true});X.tips.geometry.attributes.position.needsUpdate=true;
   X.tips.material.opacity=w*ss(H9.raise,H9.raise+2,t)*(.8+beat*.4);
   /* 장군의 칼: 1:36에 하늘로 */
   const gr=ss(H9.raise-1,H9.raise+1.5,t);X.sword.visible=gr>.01&&!!LP.gen;if(LP.gen){X.sword.position.set(LP.gen[0]-.6,3.6+gr*1.6,LP.gen[1]+.2);X.sword.rotation.z=.4*(1-gr);X.sword.scale.setScalar(.3+gr*.7)}
-  const ET=X.eyes.geometry.attributes.position.array;let fade=0;
-  X.dark.forEach((s,i)=>{const ch=ss(H9.march+s.r*.15,H9.march+3+s.r*.15,t);let z=s.z-adv*10-ch*18,x=s.x;
-   const clash=ch>.98&&t<H9.split&&s.r<2?1:0;if(clash){x+=Math.sin(el*8+s.ph)*.25;z+=Math.sin(el*10+s.ph*2)*.4}
-   const gone=ss(H9.split+s.d*.04,H9.split+2.5+s.d*.04,t);fade+=gone;
-   const moving=(t>H9.adv&&t<H9.advEnd)||(ch>0&&ch<.98)||clash;X.dm.forEach(o=>o.W.array[i]+=((moving?1:0)-o.W.array[i])*Math.min(1,dt*6));
-   dm.position.set(x,-gone*1.5,z);dm.rotation.set(0,Math.PI,0);dm.scale.setScalar(s.s*(1-gone)+.0001);dm.updateMatrix();X.dm.forEach(o=>o.m.setMatrixAt(i,dm.matrix));
-   ET[i*3]=x;ET[i*3+1]=gone>.5?-50:3.05*s.s;ET[i*3+2]=z-.3;s.cx=x;s.cz=z;s.g=gone});
+  const ET=X.eyes.geometry.attributes.position.array;
+  X.dark.forEach((s,i)=>{const ch=ss(H9.march+s.r*.15,H9.march+3+s.r*.15,t);let z=s.z-adv*10-ch*19,x=s.x;
+   const F=fight(s,ch,1);if(F.clash&&s.r<3){x+=Math.sin(el*1.4+s.ph)*.3;z+=Math.sin(el*1.2+s.ph*2)*.3}
+   const gone=ss(H9.split+s.d*.04,H9.split+2.5+s.d*.04,t);
+   const moving=(t>H9.adv&&t<H9.advEnd)||(ch>0&&ch<.98)||(F.clash&&s.r<3&&F.fk<.5);X.dm.forEach(o=>o.W.array[i]+=((moving?1:0)-o.W.array[i])*Math.min(1,dt*6));
+   dm.position.set(x,-gone*1.5,z-F.th*.3);dm.rotation.set(-(F.th*.12-F.fk*1.45),Math.PI,0,'YXZ');dm.rotation.set(F.th*.12-F.fk*1.45,Math.PI,0,'YXZ');dm.scale.setScalar(s.s*(1-gone)+.0001);dm.updateMatrix();
+   X.dm[0].m.setMatrixAt(i,dm.matrix);X.dm[1].m.setMatrixAt(i,dm.matrix.clone().multiply(spear(F.lv,F.th)));
+   ET[i*3]=x;ET[i*3+1]=gone>.5||F.fk>.5?-50:3.05*s.s;ET[i*3+2]=z-.3-F.th*.3;s.cx=x;s.cz=z;s.g=gone});
   X.lflags.forEach(f=>{const s=X.light[f.k];f.g.position.set(s.cx+.5,0,s.cz-.4)});X.dflags.forEach(f=>{const s=X.dark[f.k];f.g.position.set(s.cx-.5,-s.g*3,s.cz+.4);f.g.rotation.y=Math.PI;f.g.scale.setScalar(1-s.g+.001)});
   X.dm.forEach(o=>{o.m.instanceMatrix.needsUpdate=true;o.W.needsUpdate=true});X.eyes.geometry.attributes.position.needsUpdate=true;
   X.eyes.material.opacity=w*ss(H9.storm,H9.storm+2,t)*(.7+.3*Math.sin(el*3));
@@ -1745,7 +1753,9 @@ const SHOTS9=[
   {t:112,cut:1,p:[0,20,-70],  l:[0,4,20]},              // 돌격
   {t:126,    p:[0,10,-30],    l:[0,4,20]},
   {t:126.5,cut:1,p:[40,6,0],  l:[0,4,0]},               // 옆에서: 충돌하는 전선
-  {t:142,    p:[30,8,12],     l:[0,4,0]},
+  {t:134,    p:[34,7,6],      l:[0,4,0]},
+  {t:134.5,cut:1,p:[25,4.4,-1],l:[6,2.8,.5]},           // 가까이: 창을 겨눠 찌르는 전선
+  {t:142,    p:[21,4.8,1],    l:[2,2.8,.5]},
   {t:142.5,cut:1,p:[-62,10,-26],l:[0,8,10]},            // 엘프의 어깨 너머로 전투
   {t:159.5,  p:[-63,12,-27],  l:[0,14,10]},
   {t:160,cut:1,p:[0,6,-60],   l:[0,40,0]},              // 하늘에서 빛기둥
