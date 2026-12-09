@@ -734,7 +734,7 @@ const elfU={uT:{value:0},uVib:{value:0},uWind:{value:0},uLean:{value:0},uNod:{va
 /* 비파 엘프 몸짓: _head(머리 가중치)·_hand(줄 튕기는 오른손) 정점 속성은 models/elf-pipa.json에 미리 구워 둠 */
 const ELF_ACT=`{vec3 N=vec3(0.,.3,-.01),q=p-N;float a=uNod*_head,b=uTurn*_head,c=uTilt*_head;
 q=vec3(q.x,q.y*cos(a)-q.z*sin(a),q.y*sin(a)+q.z*cos(a));q=vec3(q.x*cos(b)+q.z*sin(b),q.y,-q.x*sin(b)+q.z*cos(b));q=vec3(q.x*cos(c)-q.y*sin(c),q.x*sin(c)+q.y*cos(c),q.z);p=q+N;}
-{vec3 W=vec3(-.105,.15,.1),q=p-W;float a=uStrum*_hand;q=vec3(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a),q.z);q.z-=uStrum*_hand*.12*q.x;p=q+W;}
+{vec3 HO=vec3(.032,-.006,.01)*_hand;p+=HO;/* 오른손을 비파 줄 위로 */vec3 W=vec3(-.105,.15,.1)+HO,q=p-W;float a=uStrum*_hand;q=vec3(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a),q.z);q.z-=uStrum*_hand*.12*q.x;p=q+W;}
 `;
 const elfPl={t:9,lb:-1,auto:.8};
 /* 비파 줄 4가닥: 줄받침(아래)에서 목 위 줄머리까지 비파 앞면을 따라감 (모델 좌표, 표면 높이를 미리 재서 넣음). 튕길 때 가운데가 떨림 */
