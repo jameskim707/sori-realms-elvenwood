@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SORI REALMS — Elvenwood</title>
-<meta name="claude:search" content="A 3D music journey through a night fantasy forest, built with three.js. Each song plays in its own place: a stone circle where an elf plays a glowing silver flute beside a small fox, a cliff, ancient ruins, a campfire with a wanderer and a husky, and a shining castle. The camera moves with the music.">
+<meta name="claude:search" content="A 3D music journey through a night fantasy forest, built with three.js, nine songs long. Each song plays in its own place: a stone circle where an elf plays a glowing pipa beside a small fox, a cliff with an eagle, ancient ruins, a campfire with a wanderer and a husky, a shining castle, and a great rune gate where an army departs, returns at dawn and charges into a storm. The camera moves with the music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -1293,11 +1293,11 @@ function armyFrame(tSong,dt,el,on,s7){
     else{
     /* 모임: 뒤 돌길(z-92)에서 자기 자리까지, 앞줄부터 */
     const s8=g8;if(s8&&M.r>7)vis=false;/* 8번 곡: 살아남은 앞 8줄만, 더 빨리 모임 */
-    const ts=s8?C8.gather+M.r*3.8+M.c*.15:G6.arrive+M.r*4.4+M.c*.18,dist=92,sp=s8?4.5:3.5,ta=ts+dist/sp;
+    const ts=s8?C8.gather+M.r*3.8+M.c*.15:g9?H9.gather+M.r*2.2+M.c*.15:G6.arrive+M.r*4.4+M.c*.18,dist=92,sp=s8||g9?4.5:3.5,ta=ts+dist/sp;
     if(t<ts)vis=false;else if(t<ta){z=h.z-dist+(t-ts)*sp;const kk=Math.min(1,Math.max(0,(z-(-64))/14));x=h.x*(.3+.7*kk*kk*(3-2*kk));walk=1}  /* 돌길(폭 18) 안에서 오다가 광장에 올라서며 벌어짐 */
     /* 행진: 앞줄부터 두 줄기(|x| 5~15)로 모여 문 안으로 */
-    const tm=(s8?C8.march:G6.march)+M.r*1.0+(9-M.c)*.06;
-    if(t>=tm){const d=(t-tm)*5.5,lx=M.sx*(5+(Math.abs(h.x)-6)/21*10),k=Math.min(1,d/16);x=h.x+(lx-h.x)*k;z=h.z+d;walk=1;if(z>40)vis=false}}
+    const tm=(s8?C8.march:g9?H9.march:G6.march)+M.r*(g9?1.6:1.0)+(9-M.c)*.06;
+    if(t>=tm){const d=(t-tm)*(g9?5:5.5),lx=M.sx*(5+(Math.abs(h.x)-6)/21*10),k=Math.min(1,d/16);x=h.x+(lx-h.x)*k;z=h.z+d;walk=1;if(z>40)vis=false}}
     W[i]+=(walk-W[i])*Math.min(1,dt*6);army.cur[i]=army.cur[i]||new THREE.Vector3();army.cur[i].set(x,0,z);army.vis[i]=vis&&z<40;
     dm.position.set(x,0,z);dm.rotation.set(0,ry,0);dm.scale.setScalar(vis?M.s:0.0001);dm.updateMatrix();if(army.extra)army.extra.forEach(m=>m.setMatrixAt(i,dm.matrix));else army.mesh.setMatrixAt(i,dm.matrix)}
   if(army.extra)army.extra.forEach(m=>{m.instanceMatrix.needsUpdate=true;m.visible=gW>.01});army.mesh.instanceMatrix.needsUpdate=true;army.walk.needsUpdate=true;
@@ -1305,15 +1305,16 @@ function armyFrame(tSong,dt,el,on,s7){
   /* 묵념 때 깃발을 앞으로 숙임 */
   const lower=s7?ss(G7.bow,G7.bow+3,t)*(1-ss(G7.bowEnd,G7.bowEnd+3,t)):0;
   army.flags.forEach(f=>{const c=army.cur[f.k];f.g.position.set(c.x+f.dx,0,c.z+f.dz);f.g.rotation.x=lower*.85;f.g.visible=army.mesh.visible&&army.vis[f.k]});
-  if(army.mats)army.mats.forEach(m=>{m.emissiveIntensity=s7?.06+.12*(1-g7Dawn):.3;m.color.setScalar(s7?1+.4*(1-g7Dawn):1.5)});armyU.uBow.value=s7?ss(G7.bow,G7.bow+2.5,t)*(1-ss(G7.bowEnd+1,G7.bowEnd+4,t)):0;armyU.uRaise.value=s7?ss(G7.spear,G7.spear+1.4,t):g8?ss(C8.raise+1,C8.raise+2.4,t)*(1-ss(C8.march+2,C8.march+4,t)):0;
+  if(army.mats)army.mats.forEach(m=>{m.emissiveIntensity=s7?.06+.12*(1-g7Dawn):.3;m.color.setScalar(s7?1+.4*(1-g7Dawn):1.5)});armyU.uBow.value=s7?ss(G7.bow,G7.bow+2.5,t)*(1-ss(G7.bowEnd+1,G7.bowEnd+4,t)):0;armyU.uRaise.value=s7?ss(G7.spear,G7.spear+1.4,t):g8?ss(C8.raise+1,C8.raise+2.4,t)*(1-ss(C8.march+2,C8.march+4,t)):g9?ss(H9.raise+1,H9.raise+2.4,t):0;
   /* 장군: 칼을 들고, 돌아서서, 단에서 내려와 맨 앞에서 문 안으로 (7번 곡엔 없음) */
-  const GG=g8?C8:G6,g=army.gen,raise=ss(GG.raise-2,GG.raise+1.2,t)*(1-ss(GG.march+3,GG.march+5,t)*.6);army.genArm.rotation.x=.15-raise*3.05+Math.sin(el*2)*.03*raise;
+  const GG=g8?C8:g9?H9:G6,g=army.gen,raise=ss(GG.raise-2,GG.raise+1.2,t)*(1-ss(GG.march+3,GG.march+5,t)*.6);army.genArm.rotation.x=.15-raise*3.05+Math.sin(el*2)*.03*raise;
   const turn=ss(GG.turn-1,GG.turn+1.2,t);g.rotation.y=Math.PI*(1-turn);
   const gw=Math.max(0,t-GG.march+1.5)*4.2;g.position.set(0,2-Math.min(2,Math.max(0,gw-2.5)*.9),6.6+gw);g.visible=!s7&&army.mesh.visible&&g.position.z<40;army.genU.uArm.value=army.genArm.rotation.x;army.genU.uGW.value+=((gw>0&&g.visible?1:0)-army.genU.uGW.value)*Math.min(1,dt*5);
   army.altar.visible=s7&&army.mesh.visible;bearFrame(t,dt,el,s7&&army.mesh.visible,ss);
   let o;
   if(s7){/* 0:32 쾅 하고 열림 (살짝 튕김) */const k=t-G7.burst;o=k<0?0:Math.min(1.05,1-Math.exp(-k*3.4)*Math.cos(k*5.5));army.slam=k>=0&&k<1.6?1-k/1.6:0}
   else if(g8){/* 8번 곡: 빛이 룬에 닿으면 열리고, 2:43 조용히 닫힘 */o=ss(C8.open,C8.openEnd,t)*(1-ss(C8.shut,C8.shut+7,t));if(t>=300)o=0;army.slam=0}
+  else if(g9){/* 9번 곡: 1:00부터 열리고 끝까지 열려 있음 */o=ss(H9.open,H9.openEnd,t);if(t>=300)o=0;army.slam=0}
   else{
   /* 문: 1:40부터 천천히 열리고, 3:16에 쾅 닫힘 */
   o=ss(G6.openA,G6.openB,t);o+=Math.sin(Math.max(0,t-G6.openA)*1.3)*.008*(o>0&&o<1?1:0);const sh=t>=G6.shut?Math.pow(Math.min(1,(t-G6.shut)/(G6.shutEnd-G6.shut)),2.2):0;o*=1-sh;if(t>=300)o=0;
@@ -1538,6 +1539,103 @@ function cry8Frame(t,dt,el,on,beat,m){
   /* 재: 울음 구간에 내리다 침묵 즈음 멎음 */
   const ashA=(1-ss(C8.halt,C8.burst,t))*.7+dark*.25;X.ash.material.opacity=w*ashA;X.ash.visible=w*ashA>.003;
   if(X.ash.visible){const P=X.ash.geometry.attributes.position.array,S=X.as;for(let i=0;i<S.length;i++){P[i*3+1]-=dt*S[i];P[i*3]+=Math.sin(el*.6+i)*dt*.25+dt*.15;if(P[i*3+1]<0){P[i*3+1]=30;P[i*3]=-62+((i*37)%100)}}X.ash.geometry.attributes.position.needsUpdate=true}}
+/* ---------- 9번 곡 「The Holy War」: 성전 ----------
+   0:00 해돋이 뒤 고요한 아침, 언덕 위 엘프 → 0:08 문 너머에서 검은 폭풍구름이 밀려오고 룬이 한꺼번에 켜짐
+   0:24 단 위의 장군 → 0:48 병사들이 모이고 1:00 문이 열림 → 1:32 정적 속 엘프의 비파
+   1:36 장군이 칼을 들고 창끝마다 금빛 → 1:52 문 안으로 돌격, 폭풍 속 번개와 하늘로 오르는 금빛 물결
+   2:40 빛기둥 → 2:56 구름이 갈라짐 → 3:04 햇빛이 쏟아지고 엘프가 지켜봄. 좌표는 게이트(gG) 기준 */
+const H9={storm:8,face:24,gather:48,open:60,openEnd:72,halt:92,raise:96,turn:104,march:112,beam:160,split:176,sun:184,end:217};
+const STORM9={top:new THREE.Color('#1c1830'),hor:new THREE.Color('#4a2c3a'),fog:new THREE.Color('#2a2230'),lit:new THREE.Color('#8c7ab8')};
+let g9=false,g9Rune=0;const g9X={flash:0,cd:0},T9=new THREE.Vector3();
+{const R=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
+ const G=new THREE.Group();gG.add(G);g9X.g=G;G.visible=false;
+ /* 폭풍구름: 문 너머 하늘에서 광장 쪽으로 밀려옴 */
+ g9X.cl=[];for(let i=0;i<54;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:'#2a2236',transparent:true,depthWrite:false,fog:false,opacity:0}));
+  const sc=50+R()*70,c={s,x:(R()-.5)*420,y:60+R()*90,z:50+R()*150,ph:R()*6.28};s.scale.set(sc*1.6,sc,1);G.add(s);g9X.cl.push(c)}
+ /* 번개: 구름 속 섬광 + 땅으로 내리꽂는 줄기 */
+ const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#cbb8ff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));fl.scale.setScalar(110);G.add(fl);g9X.fl=fl;
+ const fL=new THREE.PointLight('#b9a6ff',0,420,1.2);G.add(fL);g9X.fL=fL;
+ g9X.bolts=[0,1].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*3),3));
+  const L=new THREE.Line(g,new THREE.LineBasicMaterial({color:'#f2ecff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));L.frustumCulled=false;G.add(L);return L});
+ /* 금빛 물결: 창끝 → 문 너머 하늘 → 빛기둥 → 흩어짐 */
+ const N=small?180:320,pos=new Float32Array(N*3),seed=new Float32Array(N*4);for(let i=0;i<N;i++){for(let j=0;j<4;j++)seed[i*4+j]=R();pos[i*3]=(seed[i*4]-.5)*40;pos[i*3+1]=6;pos[i*3+2]=-14-seed[i*4+1]*30}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const gp=new THREE.Points(gg,new THREE.PointsMaterial({map:flyTex,color:'#ffd98a',size:1.3,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));gp.frustumCulled=false;G.add(gp);g9X.gp=gp;g9X.seed=seed;
+ /* 갈라진 구름 틈의 햇빛 */
+ const sb=new THREE.Sprite(new THREE.SpriteMaterial({map:flyTex,color:'#ffe2a0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:0}));sb.scale.set(260,200,1);sb.position.set(0,80,170);G.add(sb);g9X.sb=sb;
+ const sbL=new THREE.PointLight('#ffd9a0',0,480,.9);sbL.position.set(0,90,140);G.add(sbL);g9X.sbL=sbL}
+function holy9Frame(t,dt,el,on,beat){
+  const ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)},w=on?gW:0,X=g9X;X.g.visible=w>.003;g9Rune=0;if(!X.g.visible)return;
+  const S=ss(H9.storm,H9.storm+30,t)*(1-ss(H9.split,H9.split+10,t)),gold=ss(H9.split,H9.sun+6,t),war=ss(H9.march,H9.march+4,t)*(1-ss(H9.split-2,H9.split,t));
+  /* 번개: 돌격부터 구름이 갈라질 때까지, 강한 박자마다 */
+  X.cd-=dt;if(war>.5&&beat>.8&&X.cd<=0&&Math.random()<.6){X.cd=.35+Math.random()*.6;X.flash=1;
+   const c=X.cl[Math.floor(Math.random()*X.cl.length)].s.position,x0=Math.max(-110,Math.min(110,c.x)),z0=Math.max(60,c.z),y0=Math.min(c.y,80);
+   X.fl.position.set(x0,y0,z0);X.fL.position.set(x0,y0-10,z0);const gx=x0*.4+(Math.random()-.5)*40,gz=40+Math.random()*60;
+   X.bolts.forEach((L,j)=>{const P=L.geometry.attributes.position.array;for(let i=0;i<16;i++){const k=i/15,jit=i&&i<15?1:0;P[i*3]=x0+(gx-x0)*k+jit*(Math.random()-.5)*9+j*.6;P[i*3+1]=y0*(1-k);P[i*3+2]=z0+(gz-z0)*k+jit*(Math.random()-.5)*6}L.geometry.attributes.position.needsUpdate=true})}
+  X.flash*=Math.exp(-dt*7);X.fl.material.opacity=w*X.flash;X.fL.intensity=w*X.flash*7;X.bolts.forEach(L=>L.material.opacity=w*(X.flash>.3?1:0));
+  /* 하늘: 새벽 → 폭풍 → 갈라진 틈으로 햇빛 */
+  _c.copy(DAWN.top1).lerp(STORM9.top,S).lerp(STORM9.lit,X.flash*.4*S);skyU.top.value.lerp(_c,w);
+  _c.copy(DAWN.hor1).lerp(STORM9.hor,S);skyU.hor.value.lerp(_c,w);_c.copy(DAWN.fog1).lerp(STORM9.fog,S);scene.fog.color.lerp(_c,w*.85);
+  g7Dawn=w*(.25+.6*(1-S));
+  G7X.sun.visible=true;G7X.sun.position.set(-203,54,-192);G7X.sun.material.opacity=w*(1-S*.9);G7X.sunL.position.set(-150,70,-140);G7X.sunL.intensity=w*(1.6*(1-S*.8));
+  /* 구름: 밀려오고, 번쩍이고, 2:56에 양옆으로 갈라짐 */
+  const adv=ss(H9.storm,H9.storm+50,t),cin=ss(H9.storm,H9.storm+8,t),sp=ss(H9.split,H9.split+9,t);
+  X.cl.forEach(c=>{const s=c.s,dx=Math.sign(c.x)||1;s.position.set(c.x+Math.sin(el*.05+c.ph)*6+dx*sp*(240+Math.abs(c.x)*.3),c.y+Math.sin(el*.08+c.ph)*2+sp*20,c.z+70*(1-adv));
+   s.material.opacity=w*cin*(1-sp*.9);s.material.color.set('#4a3a5e').lerp(_c.set('#a892d6'),X.flash*.7)});
+  X.sb.material.opacity=w*gold*(.85+.1*Math.sin(el*1.3));X.sbL.intensity=w*gold*2.2;
+  gU.uGold.value=gold;if(gRuneM)gRuneM.color.set('#ffc46a');
+  /* 룬: 0:08에 한꺼번에 켜졌다 가라앉고, 빛기둥 때 다시 */
+  g9Rune=ss(H9.storm,H9.storm+1.2,t)*(1.6-ss(H9.storm+3,H9.face,t))+ss(H9.beam,H9.beam+3,t)*(1-ss(H9.sun,H9.sun+10,t))*1.8;
+  /* 빛기둥 (7번 곡 것을 같이 씀) + 섬광 */
+  const bA=ss(H9.beam,H9.beam+2.5,t)*(1-ss(H9.sun+4,H9.sun+14,t));g7U.uBeam.value=bA*w*(1+beat*.3);G7X.beam.visible=bA*w>.003;
+  G7X.beam.scale.y=Math.max(.01,ss(H9.beam,H9.beam+2,t));G7X.beamGlow.material.opacity=bA*w;G7X.beamL.intensity=bA*w*3;
+  const bk=t-H9.beam,sk=t-H9.split;
+  if(on&&bk>=0&&bk<1.5)warpVeil.material.opacity=Math.max(warpVeil.material.opacity,(bk<.08?bk/.08:Math.exp(-(bk-.08)*3))*.5*w);
+  if(on&&sk>=0&&sk<2.4)warpVeil.material.opacity=Math.max(warpVeil.material.opacity,(sk<.12?sk/.12:Math.exp(-(sk-.12)*2))*.8*w);
+  /* 금빛 물결 */
+  const gA=ss(H9.raise,H9.raise+2,t)*(1-ss(H9.sun,H9.sun+12,t));X.gp.material.opacity=w*gA;X.gp.visible=w*gA>.003;
+  if(X.gp.visible){const P=X.gp.geometry.attributes.position.array,Sd=X.seed,N=P.length/3,k=Math.min(1,dt*(t<H9.march?3:t<H9.beam?1.4:2));
+   for(let i=0;i<N;i++){const a=Sd[i*4],b=Sd[i*4+1],c=Sd[i*4+2],d=Sd[i*4+3];
+    if(t<H9.march){const q=army.cur&&army.n?army.cur[(i*7)%army.n]:null;if(q)T9.set(q.x+.6+Math.sin(el*2+i)*.3,6.4+b*.8+Math.sin(el*3+i)*.25,q.z+.4);else T9.set(P[i*3],P[i*3+1],P[i*3+2])}
+    else if(t<H9.beam){const u=(el*.12+d)%1;T9.set((a-.5)*20+Math.sin(el*.5+i)*2,3+u*70,26+u*60+c*8)}
+    else if(t<H9.split){const r=1.2+a*2.4,an=el*(1.5+b)+i;T9.set(Math.cos(an)*r,3+((el*.35+d)%1)*80,6.6+Math.sin(an)*r)}
+    else T9.set((a-.5)*140,40+b*60+(t-H9.split)*2,40+c*120);
+    P[i*3]+=(T9.x-P[i*3])*k;P[i*3+1]+=(T9.y-P[i*3+1])*k;P[i*3+2]+=(T9.z-P[i*3+2])*k}
+   X.gp.geometry.attributes.position.needsUpdate=true;X.gp.material.size=1.3+beat*.5}}
+/* 9번 곡 카메라 */
+const SHOTS9=[
+  {t:0,      p:[-36,5.6,-18],  l:[-44,5.4,-26]},        // 고요한 아침, 언덕 위 엘프
+  {t:7.5,    p:[-38,5.5,-20.5],l:[-44,5.5,-26]},
+  {t:8,cut:1,p:[0,30,-95],     l:[0,80,90]},           // 문 너머 폭풍구름이 밀려오고 룬이 켜짐
+  {t:23.5,   p:[0,36,-82],     l:[0,88,110]},
+  {t:24,cut:1,p:[-7,2.6,-3.5], l:[0,6.5,8]},           // 단 위의 장군
+  {t:35,     p:[-8,3,-2],      l:[0,7,9]},
+  {t:35.5,cut:1,p:[-48,7.5,-30],l:[0,7,6]},            // 엘프의 어깨 너머로 광장
+  {t:47.5,   p:[-49,8.5,-31],  l:[0,8,8]},
+  {t:48,cut:1,p:[62,34,-72],   l:[0,6,-20]},           // 높은 옆: 병사들이 모임
+  {t:71.5,   p:[52,26,-58],    l:[0,8,-10]},
+  {t:72,cut:1,p:[0,8,-8],      l:[0,14,28]},           // 열린 문 너머의 붉은 빛
+  {t:91.5,   p:[0,10,-16],     l:[0,15,28]},
+  {t:92,cut:1,p:[-41.5,5.6,-22.5],l:[-44,5.2,-26]},   // 정적: 엘프의 비파
+  {t:95.5,   p:[-41.8,5.7,-23],l:[-44,5.3,-26]},
+  {t:96,cut:1,p:[-7,2.4,-3.5], l:[0,6.5,8]},           // 장군이 칼을 듦
+  {t:103.5,  p:[-8,2.8,-2.5],  l:[0,7,9]},
+  {t:104,cut:1,p:[10,4,-60],   l:[0,5,-20]},           // 대열 속 낮게, 창끝마다 금빛
+  {t:111.5,  p:[8,5,-50],      l:[0,6,-10]},
+  {t:112,cut:1,p:[0,18,-62],   l:[0,8,30]},            // 돌격: 문 안으로
+  {t:132,    p:[0,12,-20],     l:[0,14,40]},
+  {t:132.5,cut:1,p:[30,6,-30], l:[0,6,0]},             // 옆에서 낮게, 대열이 스쳐 감
+  {t:148,    p:[24,8,-6],      l:[0,8,26]},
+  {t:148.5,cut:1,p:[-49,7,-35],l:[0,20,40]},           // 엘프가 폭풍과 번개를 지켜봄
+  {t:159.5,  p:[-50,8,-33],    l:[0,26,50]},
+  {t:160,cut:1,p:[0,6,-40],    l:[0,30,10]},           // 하늘에서 빛기둥
+  {t:175.5,  p:[0,10,-52],     l:[0,40,30]},
+  {t:176,cut:1,p:[0,12,-60],   l:[0,60,120]},          // 구름이 갈라짐
+  {t:183.5,  p:[0,16,-66],     l:[0,64,140]},
+  {t:184,cut:1,p:[-25,5,-6],   l:[-44,7.5,-26]},       // 햇빛 속 엘프
+  {t:200,    p:[-27,5.3,-9],   l:[-44,8.5,-26]},
+  {t:200.5,cut:1,p:[-24,5,-8], l:[0,30,80]},           // 마무리: 문과 하늘을 향해 오름
+  {t:217,    p:[-10,40,-40],   l:[0,40,120]}];
 /* 8번 곡 카메라 */
 const SHOTS8=[
   {t:0,      p:[-29,5.2,-8],  l:[-43,5.2,-25]},        // 창 무덤 사이로 언덕 위 엘프
@@ -1568,18 +1666,18 @@ const SHOTS8=[
   {t:198,    p:[-10,26,8],    l:[-80,14,-70]}];
 const g6p=new THREE.Vector3(),g6l=new THREE.Vector3(),g6a=new THREE.Vector3(),g6b=new THREE.Vector3();
 function gateCam(tSong,el){
-  if(gW<.002)return;const S=g7?SHOTS7:g8?SHOTS8:SHOTS6;let i=0;while(i<S.length-2&&tSong>=S[i+1].t)i++;const a=S[i],b=S[i+1];let k=b.cut?0:Math.min(1,Math.max(0,(tSong-a.t)/(b.t-a.t)));k=k*k*(3-2*k);
+  if(gW<.002)return;const S=g7?SHOTS7:g8?SHOTS8:g9?SHOTS9:SHOTS6;let i=0;while(i<S.length-2&&tSong>=S[i+1].t)i++;const a=S[i],b=S[i+1];let k=b.cut?0:Math.min(1,Math.max(0,(tSong-a.t)/(b.t-a.t)));k=k*k*(3-2*k);
   g6a.fromArray(a.p).lerp(g6b.fromArray(b.p),k);g6p.copy(gG.localToWorld(g6a));g6a.fromArray(a.l).lerp(g6b.fromArray(b.l),k);g6l.copy(gG.localToWorld(g6a));
   const sh=(army.slam||0)*.35;g6p.x+=Math.sin(el*61)*sh;g6p.y+=Math.sin(el*47)*sh;g6p.y+=Math.sin(el*.4)*.15;
   camera.position.lerp(g6p,gW);camera.lookAt(new THREE.Vector3(cc.x,cc.y+cly,cc.z).lerp(g6l,gW))}
 
 function gateFrame(tSong,dt,el,pk,m,h,beat){
-  const s7=pk==='glory',s8=pk==='cry',on=pk==='gate'||s7||s8,d=cc.distanceTo(PLACES.gate.c);gW+=((on&&d<20?1:0)-gW)*Math.min(1,dt*.9);g7=s7;g8=s8;
+  const s7=pk==='glory',s8=pk==='cry',s9=pk==='holy',on=pk==='gate'||s7||s8||s9,d=cc.distanceTo(PLACES.gate.c);gW+=((on&&d<20?1:0)-gW)*Math.min(1,dt*.9);g7=s7;g8=s8;g9=s9;
   gU.uT.value=el;const t=on?tSong:999;
-  gU.uRune.value=(.15+m*.25)*(t<900?1:0)+gU.uOpen.value*1.4+g8Rune;
-  gFires.forEach(f=>{const k=s7?1:s8?Math.min(1,Math.max(0,(t-C8.gather-f.on*1.2)/2))*(1-.7*Math.min(1,Math.max(0,(t-C8.dark)/4))*(t<C8.dawn?1:0)):Math.min(1,Math.max(0,(t-f.on)/1.5))*(t<900?1:.6);const fl=1+Math.sin(el*9+f.ph)*.12+Math.sin(el*23+f.ph*2)*.08+beat*.15;
+  gU.uRune.value=(.15+m*.25)*(t<900?1:0)+gU.uOpen.value*1.4+g8Rune+g9Rune;
+  gFires.forEach(f=>{const k=s7||s9?1:s8?Math.min(1,Math.max(0,(t-C8.gather-f.on*1.2)/2))*(1-.7*Math.min(1,Math.max(0,(t-C8.dark)/4))*(t<C8.dawn?1:0)):Math.min(1,Math.max(0,(t-f.on)/1.5))*(t<900?1:.6);const fl=1+Math.sin(el*9+f.ph)*.12+Math.sin(el*23+f.ph*2)*.08+beat*.15;
     f.f.scale.set(2.2*fl*k+.001,f.base*fl*k+.001,1);f.f.material.opacity=k});
-  armyFrame(tSong,dt,el,on,s7);glory7Frame(t,dt,el,s7,beat);cry8Frame(t,dt,el,s8,beat,m);gLights.forEach(g=>{if(g.red)g.L.color.set(s7?'#ffc070':'#ff3b1a');g.L.intensity=gW*(g.red?(.8+gU.uOpen.value*3.5)*(1+Math.sin(el*1.3)*.15):g.base*(1+Math.sin(el*8+g.base)*.06))})}
+  armyFrame(tSong,dt,el,on,s7);glory7Frame(t,dt,el,s7,beat);cry8Frame(t,dt,el,s8,beat,m);holy9Frame(t,dt,el,s9,beat);gLights.forEach(g=>{if(g.red)g.L.color.set(s7||(s9&&t>H9.split&&t<900)?'#ffc070':'#ff3b1a');g.L.intensity=gW*(g.red?(.8+gU.uOpen.value*3.5)*(1+Math.sin(el*1.3)*.15):g.base*(1+Math.sin(el*8+g.base)*.06))})}
 
 
 /* 여우 눈: 텍스처 눈이 흰자가 드러나 무서워 보여서, 크고 둥근 눈을 얼굴 위에 덧붙임 (모델 좌표, 앞이 +x). 머리와 같이 움직이도록 FOX2_VS 사용 */
@@ -1824,7 +1922,7 @@ const skyA={top:new THREE.Color('#25295a'),hor:new THREE.Color('#25295a')},skyB=
 
 /* ---------- 루프 ---------- */
 const clock=new THREE.Clock();let el=0;const FOG_A=new THREE.Color('#151a30'),FOG_B=new THREE.Color('#14263a'),FOG_C=new THREE.Color('#24171a');
-const PLACES={circle:{c:new THREE.Vector3(0,0,0),R:40,h:9,ly:3.5},elf:{c:new THREE.Vector3(0,0,4.6),R:8.8,h:3.2,ly:2.3,arc:.85,face:Math.PI/2-.35},camp:{c:CAMP.clone(),R:18,h:6,ly:1.3},ruins:{c:RUINS.clone(),R:23,h:7.5,ly:2.8},cliff:{c:STAGES[2].elf.clone(),R:7.5,h:4,ly:1.7,arc:.45,face:STAGES[2].face},king:{c:KING.clone(),R:60,h:22,ly:8},gate:{c:GP(0,0,-10),R:92,h:26,ly:22,arc:.35,face:GOa+Math.PI}};PLACES.glory=PLACES.gate;PLACES.cry=PLACES.gate;window.__P=PLACES;window.__fox=()=>fox?[fox.position.toArray().map(v=>+v.toFixed(2)),fox.visible,fW.mode,+fW.a.toFixed(2)]:null;const FOG_R=new THREE.Color('#0f2530');
+const PLACES={circle:{c:new THREE.Vector3(0,0,0),R:40,h:9,ly:3.5},elf:{c:new THREE.Vector3(0,0,4.6),R:8.8,h:3.2,ly:2.3,arc:.85,face:Math.PI/2-.35},camp:{c:CAMP.clone(),R:18,h:6,ly:1.3},ruins:{c:RUINS.clone(),R:23,h:7.5,ly:2.8},cliff:{c:STAGES[2].elf.clone(),R:7.5,h:4,ly:1.7,arc:.45,face:STAGES[2].face},king:{c:KING.clone(),R:60,h:22,ly:8},gate:{c:GP(0,0,-10),R:92,h:26,ly:22,arc:.35,face:GOa+Math.PI}};PLACES.glory=PLACES.gate;PLACES.cry=PLACES.gate;PLACES.holy=PLACES.gate;window.__P=PLACES;window.__fox=()=>fox?[fox.position.toArray().map(v=>+v.toFixed(2)),fox.visible,fW.mode,+fW.a.toFixed(2)]:null;const FOG_R=new THREE.Color('#0f2530');
 const cc=new THREE.Vector3();let cR=40,ch=9,cly=3.5,bs=.75,camA=0,camW=.18;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?70:55;camera.updateProjectionMatrix();if(typeof composer!=='undefined'){composer.setPixelRatio(Math.min(devicePixelRatio,small?1:1.5));composer.setSize(w,h);if(typeof filmPass!=='undefined')filmPass.uniforms.uRes.value.set(w,h)}}
 const composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));
@@ -1862,7 +1960,7 @@ function frame(){
   skyU.top.value.copy(skyA.top).lerp(skyB.top,k);skyU.hor.value.copy(skyA.hor).lerp(skyB.hor,k);fogCol.copy(FOG_A).lerp(FOG_B,k);
   const pk=(songs[cur]&&songs[cur][4])||'circle',P0=PLACES[pk],f=1-Math.exp(-dt*.6),dist=cc.distanceTo(P0.c);
   const on1=pk==='elf',tSong=TEST_T!=null?TEST_T:(audio.currentTime||0);
-  {const want=pk==='gate'||pk==='glory'||pk==='cry'?4:pk==='cliff'?2:pk==='king'?3:pk==='ruins'?1:on1&&tSong>=WARP1.at?1:0;if(want!==stageK){if(want===2&&stageK<=1)warpArr=el;/* 1번 곡 → 2번 곡: 유적에서 절벽으로 워프 */stageK=want;applyStage();if(on1)cc.copy(PLACES.elf.c)}
+  {const want=pk==='gate'||pk==='glory'||pk==='cry'||pk==='holy'?4:pk==='cliff'?2:pk==='king'?3:pk==='ruins'?1:on1&&tSong>=WARP1.at?1:0;if(want!==stageK){if(want===2&&stageK<=1)warpArr=el;/* 1번 곡 → 2번 곡: 유적에서 절벽으로 워프 */stageK=want;applyStage();if(on1)cc.copy(PLACES.elf.c)}
    const wd=on1?tSong-WARP1.at:99,ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
    warpCharge=wd<0&&wd>-3?ss(-2.6,-.3,wd):0;warpFlash=wd<0?ss(-.7,0,wd)*(wd>-1?1:0):(wd<2.2?1-ss(0,2.2,wd):0);
    /* 1번 곡 끝 3초: 유적 발밑 룬·빛기둥이 차오르고 마지막에 화면이 하얘짐 → 2번 곡 시작에서 빛이 걷히며 절벽 하늘 */
@@ -1928,7 +2026,8 @@ const songs=[
   ['Kingdom of Eternal Light','songs/05.mp3',187,ALBUM,'king'],
   ['The Gates of No Return','songs/06.mp3',214,ALBUM,'gate'],
   ['Blood & Glory','songs/07.mp3',220,ALBUM,'glory'],
-  ['The Cry Before Dawn','songs/08.mp3',198,ALBUM,'cry']];
+  ['The Cry Before Dawn','songs/08.mp3',198,ALBUM,'cry'],
+  ['The Holy War','songs/09.mp3',217,ALBUM,'holy']];
 let cur=0;
 /* ---------- UI ---------- */
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
