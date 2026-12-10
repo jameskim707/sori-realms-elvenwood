@@ -1939,6 +1939,36 @@ function victoryCam(t){if(vW<.002)return;const S=SHOTS10;let i=0;while(i<S.lengt
   A(a,a.p,v10p).lerp(A(b,b.p,v10a),k);const lp=v10p.clone();A(a,a.l,v10l).lerp(A(b,b.l,v10a),k);
   const P=gV.localToWorld(lp),L=gV.localToWorld(v10l.clone());
   const w=Math.min(1,vW*1.4);camera.position.lerp(P,w);const D=new THREE.Vector3();camera.getWorldDirection(D);D.multiplyScalar(10).add(camera.position);camera.lookAt(D.lerp(L,w))}
+/* ---------- 1번 곡: 엘프 합주단 — 1:24, 1:43에 빛기둥을 타고 나타나 엘프 곁에 앉아 함께 연주 ----------
+   하프·비파(앉음)·바이올린·피리(서 있음). 2:28 워프 때 빛으로 함께 사라짐 */
+const ENS=[{f:'models/elf-harp.glb',  at:84.0, a:2.0,  r:4.0,s:1.9, turn:.75,pt:[.2,1.2,.1]},
+           {f:'models/elf-pipa-sit.glb',at:84.7,a:-1.75,r:3.3,s:1.7, turn:0,  pt:[.15,.85,.25]},
+           {f:'models/elf-violin.glb', at:103.0,a:-2.4, r:3.8,s:1.85,turn:-.1,pt:[.3,1.45,.2]},
+           {f:'models/elf-flute2.glb', at:103.7,a:2.6,  r:5.0,s:2.9, turn:.1, pt:[-.45,2.6,.2]}];
+const E1={g:new THREE.Group(),ready:false};scene.add(E1.g);E1.g.visible=false;
+{const glowT=WV.glowT,colM=new THREE.MeshBasicMaterial({map:glowT,color:'#bfe6ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
+ ENS.forEach((e,i)=>{e.ph=i*1.7;e.root=new THREE.Group();E1.g.add(e.root);e.pivot=new THREE.Group();e.root.add(e.pivot);
+  e.col=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,9,24,1,true),colM.clone());e.col.position.y=4.5;e.root.add(e.col);
+  e.flare=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:'#e0f4ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));e.flare.position.y=1.2;e.root.add(e.flare);
+  const N=26,P=new Float32Array(N*3);for(let k=0;k<N;k++)P[k*3+1]=-99;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
+  e.notes=new THREE.Points(g,new THREE.PointsMaterial({map:glowT,size:.32,color:i%2?'#9fe8ff':'#ffd98a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));e.notes.frustumCulled=false;e.root.add(e.notes);e.nsd=Float32Array.from({length:N*3},Math.random);
+  new THREE.GLTFLoader().load(e.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.material.emissive=new THREE.Color('#ffffff');o.material.emissiveMap=o.material.map;o.material.emissiveIntensity=.22;o.material.needsUpdate=true}});
+   m.scale.setScalar(e.s);m.position.y=.5*e.s;e.pivot.add(m)})})}
+function ens1Frame(t,dt,el,on,beat,m){const ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
+ const vis=on&&t>ENS[0].at-.5&&t<WARP1.at+.6;E1.g.visible=vis;if(!vis)return;
+ if(!E1.ready&&STAGES[0]){E1.ready=true;const S=STAGES[0],E=S.elf,tc=S.face,cam=V3(E.x+Math.cos(tc)*3,0,E.z+Math.sin(tc)*3);
+  ENS.forEach(e=>{const a=tc+e.a,x=E.x+Math.cos(a)*e.r,z=E.z+Math.sin(a)*e.r;e.root.position.set(x,Math.max(H(x,z),E.y),z);e.root.rotation.y=Math.atan2(cam.x-x,cam.z-z)+e.turn})}
+ const out=ss(WARP1.at-.9,WARP1.at,t);
+ ENS.forEach(e=>{const k=ss(e.at+.25,e.at+1.3,t)*(1-out),c=t-e.at;
+  e.pivot.scale.set(Math.max(1e-4,k),Math.max(1e-4,k*(.6+.4*k)),Math.max(1e-4,k));e.pivot.visible=k>.002;
+  e.pivot.rotation.set(Math.sin(el*1.1+e.ph)*.025+beat*.025*k,0,Math.sin(el*1.3+e.ph)*.03);e.pivot.position.y=Math.sin(el*2.2+e.ph)*.02;
+  const ca=(c>0&&c<2.4?(c<.35?c/.35:Math.max(0,1-(c-.35)/2)):0)+(out>0&&out<1?Math.sin(out*Math.PI):0);
+  e.col.visible=ca>.01;e.col.material.opacity=ca*.85;e.col.scale.set(1-.5*Math.min(1,Math.max(0,c-.3)),1,1-.5*Math.min(1,Math.max(0,c-.3)));
+  const fl=c>0&&c<1.2?Math.exp(-c*3)*(c<.1?c/.1:1):0;e.flare.material.opacity=fl+out*(1-out)*2;e.flare.scale.setScalar(2+fl*5);
+  /* 악기에서 빛 음표가 피어오름 */
+  const P=e.notes.geometry.attributes.position.array,sd=e.nsd,na=k*(.35+m*.8+beat*.4);e.notes.material.opacity=Math.min(1,na);
+  for(let i=0;i<P.length/3;i++){const u=(el*(.12+sd[i*3]*.1)+sd[i*3+1])%1;P[i*3]=e.pt[0]*e.s/2+Math.sin(el+i)*.25*u+(sd[i*3+2]-.5)*.4;P[i*3+1]=e.pt[1]+u*2.6;P[i*3+2]=e.pt[2]+(sd[i*3]-.5)*.4}
+  e.notes.geometry.attributes.position.needsUpdate=true})}
 /* 8번 곡 카메라 */
 const SHOTS8=[
   {t:0,      p:[-29,5.2,-8],  l:[-43,5.2,-25]},        // 창 무덤 사이로 언덕 위 엘프
@@ -2294,7 +2324,7 @@ function frame(){
      const cp=eagle.position.clone().addScaledVector(fl,-back).add(new THREE.Vector3(0,up,0)),lk=eagle.position.clone().addScaledVector(fl,30).add(new THREE.Vector3(0,-1.6-near*3,0));
      if(near>0){lk.lerp(STAGES[2].elf.clone().add(new THREE.Vector3(0,1.6,0)),near*.55)}
      camera.position.lerp(cp,eagleCamW);const L0=new THREE.Vector3(cc.x,cc.y+cly,cc.z).lerp(lk,eagleCamW);camera.lookAt(L0)}}
-  kingFrame(tSong,dt,el,pk,m,beat);gateFrame(tSong,dt,el,pk,m,h,beat);gateCam(tSong,el);holy9Frame(tSong,dt,el,pk==='holy',beat);holyCam(tSong);victory10Frame(tSong,dt,el,pk==='victory',beat,m);victoryCam(tSong);cliff2Frame(tSong,dt,el,pk==='cliff');
+  kingFrame(tSong,dt,el,pk,m,beat);gateFrame(tSong,dt,el,pk,m,h,beat);gateCam(tSong,el);holy9Frame(tSong,dt,el,pk==='holy',beat);holyCam(tSong);victory10Frame(tSong,dt,el,pk==='victory',beat,m);ens1Frame(tSong,dt,el,pk==='elf',beat,m);victoryCam(tSong);cliff2Frame(tSong,dt,el,pk==='cliff');
   /* 모닥불 */
   const campW=Math.max(0,1-cc.distanceTo(CAMP)/40);
   flames.forEach((fl,i)=>{const w=fl.userData.w,k=1+Math.sin(el*9+i*1.7)*.07+Math.sin(el*23+i)*.04+l*.3+beat*.15;fl.scale.set(w*(1+Math.sin(el*7+i)*.06),Math.abs(w)*k*(1.05+Math.sin(el*15+i*2)*.12),1);fl.material.rotation=Math.sin(el*3+i*1.3)*.08});
