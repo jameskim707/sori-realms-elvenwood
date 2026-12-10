@@ -424,7 +424,7 @@ new THREE.GLTFLoader().load('models/forest.json',g=>{
   /* 루미나르 성 주변: 먼 숲으로 지평선을 채움 */
   {/* 다른 장소(원형진·야영지·유적·절벽)의 카메라 자리까지 넘어가지 않게 */
    const otherPlace=(x,z)=>Math.hypot(x,z)<40||Math.hypot(x-CAMP.x,z-CAMP.z)<36||Math.hypot(x-RUINS.x,z-RUINS.z)<40||Math.hypot(x-CLIFF.x,z-CLIFF.z)<48||Math.hypot(x-GATE.x,z-GATE.z)<80;
-   const kc={center:KING,avoid:(x,z)=>Math.hypot(x-KING.x,z-KING.z)<93||otherPlace(x,z)};
+   const kc={center:KING,avoid:(x,z)=>Math.hypot(x-KING.x,z-KING.z)<93||nearRoad10(x,z,28)||otherPlace(x,z)};
    ['Pine_1','Pine_2'].forEach(n=>place(get(n),Math.round(70*T),99,290,1.8,3,.02,kc));
    ['CommonTree_1','CommonTree_3'].forEach(n=>place(get(n),Math.round(30*T),96,200,1.5,2.2,.03,kc));
    place(get('Grass_Wispy_Tall'),Math.round(160*T),30,54,.8,1.4,.18,{center:KING,yf:()=>KING.y,avoid:(x,z)=>{const dx=x-KING.x,dz=z-KING.z,t=dx*KTO.x+dz*KTO.z,lat=Math.abs(dx*KTO.z-dz*KTO.x);return Math.hypot(dx,dz)<31||(t>0&&lat<5.1)}});
@@ -1796,12 +1796,12 @@ const vRoadEnd=130,VPE=38;let vGroundEnd=0;{gV.updateMatrixWorld(true);const p=V
 const vRoadT=new Float32Array(Math.ceil(vRoadEnd*2)+2);for(let i=0;i<vRoadT.length;i++){const z=i/2;if(z<=VPE){vRoadT[i]=0;continue}const k=Math.min(1,(z-VPE)/(vRoadEnd-VPE)),p=VP(0,0,z);vRoadT[i]=Math.max(vGroundEnd*k,H(p.x,p.z)-gV.position.y+.05)}
 function vRoadY(z){const f=Math.min(vRoadT.length-1.001,Math.max(0,z*2)),i=Math.floor(f),k=f-i;return vRoadT[i]*(1-k)+vRoadT[i+1]*k}
 {const G=gV,R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
- const stM=new THREE.MeshStandardMaterial({map:tx('tex/stone.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3)}),color:'#b8b0a0',roughness:.95});
+ const stM=new THREE.MeshStandardMaterial({map:tx('tex/stone.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3)}),color:'#8e877a',roughness:.95});
  /* 둑길: 광장 끝에서 땅까지 */
  for(let z=VPE;z<vRoadEnd;z+=3){const y=vRoadY(z+1.5),b=new THREE.Mesh(new THREE.BoxGeometry(9,30,3.05),stM);b.position.set(0,y-15,z+1.5);G.add(b);
   const rl=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,3.05),stM);for(const s of[-1,1]){const r=rl.clone();r.position.set(s*4.5,y+.35,z+1.5);G.add(r)}}
  /* 광장 길: 성문에서 광장 끝까지 깔린 밝은 돌길 */
- {const p=new THREE.Mesh(new THREE.PlaneGeometry(9,VPE),new THREE.MeshStandardMaterial({map:tx('tex/stone.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,4)}),color:'#8f8778',roughness:.95}));
+ {const p=new THREE.Mesh(new THREE.PlaneGeometry(9,VPE),new THREE.MeshStandardMaterial({map:tx('tex/stone.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,4)}),color:'#766f63',roughness:.95}));
   p.rotation.x=-Math.PI/2;p.position.set(0,.06,VPE/2);G.add(p)}
  /* 등불 기둥: 길 양옆 */
  WV.lamps=[];const glowT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
@@ -1904,8 +1904,8 @@ function victory10Frame(t,dt,el,on,beat,m){
  {const P=X.fw.geometry.attributes.position.array,C=X.fw.geometry.attributes.color.array,D=X.fwD,NP=X.fwNP;let lit=0;
   X.fwB.forEach((B,b)=>{B.age+=dt;const a=B.age,f=a<2.6?Math.pow(1-a/2.6,1.5):0;lit+=a<.4?(1-a/.4):0;
    for(let j=0;j<NP;j++){const i=b*NP+j;if(!f){P[i*3+1]=-999;continue}const r=(1-Math.exp(-a*3))*12*B.sz;
-    P[i*3]=B.c.x+D[i*3]*r;P[i*3+1]=B.c.y+D[i*3+1]*r-a*a*1.2;P[i*3+2]=B.c.z+D[i*3+2]*r;const tw=.6+.4*Math.sin(el*20+j);C[i*3]=B.col.r*f*tw;C[i*3+1]=B.col.g*f*tw;C[i*3+2]=B.col.b*f*tw}});
-  X.fw.geometry.attributes.position.needsUpdate=true;X.fw.geometry.attributes.color.needsUpdate=true;X.fwL.intensity=w*Math.min(3,lit*2.5);X.fwL.position.set(0,30,30)}
+    P[i*3]=B.c.x+D[i*3]*r;P[i*3+1]=B.c.y+D[i*3+1]*r-a*a*1.2;P[i*3+2]=B.c.z+D[i*3+2]*r;const tw=.6+.4*Math.sin(el*20+j);C[i*3]=B.col.r*f*tw*.72;C[i*3+1]=B.col.g*f*tw*.72;C[i*3+2]=B.col.b*f*tw*.72}});
+  X.fw.geometry.attributes.position.needsUpdate=true;X.fw.geometry.attributes.color.needsUpdate=true;X.fwL.intensity=w*Math.min(1.6,lit*1.4);X.fwL.position.set(0,30,30)}
  /* 성: 피날레에 성 전체가 빛남 (5번 곡 장면이 끝난 상태 위에 덧칠) */
  if(on){const g=fin*(.8+beat*.4);kWallM.emissiveIntensity+=g*.25;kOrbGlow.material.opacity=Math.min(1.1,kOrbGlow.material.opacity+g*.3);kOrbGlow.scale.setScalar(14+g*5);kGlory=Math.max(kGlory,fin*.45)}}
 /* 10번 곡 카메라 (gV 기준). rel:1 이면 z가 군대 맨 앞(vHead) 기준. 주인공 엘프는 약 (-9.5,0,15) */
@@ -2387,9 +2387,9 @@ function frame(){
    bannerU.uT.value=el;cliffLights.forEach((c,i)=>{c.L.intensity=c.base*cW*(1+(c.lamp?Math.sin(el*7.3)*.08+Math.sin(el*13.1)*.05:Math.sin(el*1.3)*.15+m*.5));if(c.lamp)c.lamp.material.emissiveIntensity=1.1*(1+Math.sin(el*7.3)*.12+Math.sin(el*13.1)*.07)});crystalMats.forEach((mm,i)=>mm.emissiveIntensity=.7+h*.9+Math.sin(el*.9+i)*.15);
    vlU.uOn.value=c2.vlOn>=0?c2.vlOn*cW:.55*cW;vlU.uT.value=el;scene.fog.density=.014-cW*.009-kW*.008-gW*.007-hW*.008-vW*.008}fogCol.lerp(FOG_R,Math.max(0,1-cc.distanceTo(RUINS)/40)*.6);
   {const W=sc1W.v,dk=W*(1-sc1.wake)*.75,wm=W*sc1.warm;fogCol.lerp(DARK1,dk).lerp(WARM1,wm*.6);skyU.top.value.lerp(DARK1,dk*.8).lerp(WARMSKY,wm*.5);skyU.hor.value.lerp(DARK1,dk*.6).lerp(WARMSKY,wm*.7);
-   hemi.intensity=.55*(1-dk*.6)+wm*.12+g7Dawn*.35+vW*.1+kW*.22;moon.intensity=.45*(1-dk*.5)+kW*.2;backdrop.material.color.set('#8a8fb0').multiplyScalar(1-dk*.6+wm*.2).lerp(DAWN.bk,Math.max(g7Dawn*.55,vMorn*.5)).multiplyScalar(1+kW*.35);
+   hemi.intensity=.55*(1-dk*.6)+wm*.12+g7Dawn*.35+kW*.22;moon.intensity=.45*(1-dk*.5)+kW*.2;backdrop.material.color.set('#8a8fb0').multiplyScalar(1-dk*.6+wm*.2).lerp(DAWN.bk,Math.max(g7Dawn*.55,vMorn*.5)).multiplyScalar(1+kW*.35);
    fm.opacity*=1-W+W*(.15+.85*sc1.wake);ring1.material.opacity*=(1-W*.65)*(1-dk*.8+wm*.3);crystal.material.emissiveIntensity*=(1-W*.6)*(1-dk*.7);cLight.intensity*=(1-W*.4)*(1-dk*.7);crystal.scale.copy(crystalBase).multiplyScalar(1-W*.12);crystal.position.y+=W*.6;/* 엘프 머리 위로 수정·고리가 화면에 들어오게 */fm.size*=1-W+W*(.6+.4*sc1.wake)+wm*.3;gyroMats.forEach((g,i)=>g.emissiveIntensity=crystal.material.emissiveIntensity*(.6-i*.12))}
-  bs+=((.72+m*.35+beat*.18)*(1-sc1W.v*(1-sc1.wake)*.4)+sc1W.v*sc1.warm*.35-bs)*Math.min(1,dt*4);bloom.strength=bs*(1-vW*.3);{/* 1번 곡: 카메라와 엘프 사이를 가리는 돌기둥은 잠깐 숨김 */const c=camera.position,t=elf?elf.position:cc,dx=t.x-c.x,dz=t.z-c.z,L2=dx*dx+dz*dz||1;
+  bs+=((.72+m*.35+beat*.18)*(1-sc1W.v*(1-sc1.wake)*.4)+sc1W.v*sc1.warm*.35-bs)*Math.min(1,dt*4);bloom.strength=bs*(1-vW*.45);{/* 1번 곡: 카메라와 엘프 사이를 가리는 돌기둥은 잠깐 숨김 */const c=camera.position,t=elf?elf.position:cc,dx=t.x-c.x,dz=t.z-c.z,L2=dx*dx+dz*dz||1;
    boxStones.forEach(g=>{const sx=g.position.x-c.x,sz=g.position.z-c.z,u=(sx*dx+sz*dz)/L2,px=sx-u*dx,pz=sz-u*dz;g.visible=!(u>-.05&&u<.97&&px*px+pz*pz<2.6*2.6)})}
   filmPass.uniforms.uT.value=reduce?0:el;filmPass.uniforms.uWarm.value=Math.max(sc1W.v*sc1.warm,kGlory,g7Dawn*.8);composer.render();ui();requestAnimationFrame(frame)}
 
