@@ -216,11 +216,19 @@ const EAGLE_VS=`vec3 o=transformed;float ax=abs(o.x),sd=sign(o.x);
 float w1=smoothstep(.05,.2,ax),w2=smoothstep(.24,.46,ax);float ang=(uFlap*(w1+w2*.45)+uBend*w2)*sd;
 vec2 pv=vec2(sd*.06,.02);vec2 q=o.xy-pv;float c=cos(ang),s=sin(ang);o.xy=pv+vec2(q.x*c-q.y*s,q.x*s+q.y*c);
 o.z-=abs(uFlap)*w2*.04;transformed=o;`;
-new THREE.GLTFLoader().load('models/eagle-fly.json',g=>{const m=g.scene;m.scale.setScalar(2.1);
+/* ---------- 모델 나눠 불러오기: 숲·엘프·여우만 먼저, 나머지는 지금 곡과 다음 곡 순서대로 2개씩 ---------- */
+const LZ_ORDER=['elf','cliff','ruins','camp','king','gate','glory','cry','holy','victory'],LZ=[];let lzBusy=0,lzT0=0;
+function lazy(keys,fn){return new Promise(res=>LZ.push({keys,fn,res,done:false}))}
+function lazyGLTF(keys,url,onL,onP,onE){lazy(keys,()=>new Promise(r=>new THREE.GLTFLoader().load(url,r,onP,e=>{r(null);if(onE)onE(e)}))).then(g=>{if(g)onL(g)})}
+function lazyPump(pk,el){if(!lzT0)lzT0=el;if(lzBusy>=2)return;const ready=el-lzT0>2.5&&elf&&fox,ci=Math.max(0,LZ_ORDER.indexOf(pk));
+  let best=null,bd=99;for(const it of LZ){if(it.done)continue;const now=it.keys.includes(pk);if(!now&&!ready)continue;
+    const d=now?-1:Math.min(...it.keys.map(k=>(LZ_ORDER.indexOf(k)-ci+LZ_ORDER.length)%LZ_ORDER.length));if(d<bd){bd=d;best=it}}
+  if(!best)return;best.done=true;lzBusy++;Promise.resolve().then(best.fn).then(v=>{lzBusy--;best.res(v)},()=>{lzBusy--;best.res(null)})}
+lazyGLTF(['cliff'],'models/eagle-fly.json',g=>{const m=g.scene;m.scale.setScalar(2.1);
   m.traverse(o=>{if(o.isMesh){const mt=o.material;mt.roughness=.9;mt.metalness=0;mt.side=THREE.DoubleSide;if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.emissive=new THREE.Color('#ffffff');mt.emissiveMap=mt.map;mt.emissiveIntensity=.42}
     mt.onBeforeCompile=sh=>vsHook(sh,eU,EAGLE_VS);mt.customProgramCacheKey=()=>'eagle-flap'}});eagle.add(m);eagleFly=m});
 let eagleFly=null,eagleSit=null;
-new THREE.GLTFLoader().load('models/eagle-sit.json',g=>{const m=g.scene;m.scale.setScalar(1.7);m.position.y=.81-.4;m.visible=false;
+lazyGLTF(['cliff'],'models/eagle-sit.json',g=>{const m=g.scene;m.scale.setScalar(1.7);m.position.y=.81-.4;m.visible=false;
   m.traverse(o=>{if(o.isMesh){const mt=o.material;mt.roughness=.9;mt.metalness=0;if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.emissive=new THREE.Color('#ffffff');mt.emissiveMap=mt.map;mt.emissiveIntensity=.42}}});eagle.add(m);eagleSit=m});
 eagle.visible=false;scene.add(eagle);
 const EP=(a,b,hh)=>new THREE.Vector3(CLIFF.x+OUT.x*a+SIDE.x*b,CLIFF.y+hh,CLIFF.z+OUT.z*a+SIDE.z*b);
@@ -484,7 +492,7 @@ const woodify=(m,mode,ax=[1,1,1])=>{const U={uA:{value:new THREE.Vector3(...ax)}
       :`w=.55+.6*fb(vOP*uA)+.15*fb(vOP*uA*3.1);`}
       diffuseColor.rgb=bc*w;`)};
   m.customProgramCacheKey=()=>'wood'+mode};
-new THREE.GLTFLoader().load('models/camp.json',g=>{
+lazyGLTF(['camp'],'models/camp.json',g=>{
   const by={};g.scenes.forEach(sc=>{const r=sc.children[0];if(r)by[r.name.replace(/_\d+$/,'')]=r});
   const WAX={'barrel':[45,5,45],'chest':[5,40,40],'signpost':[5,45,45],'resource-wood':[4,40,40]};
   const put=(n,x,z,ry,s=4.6)=>{const o=by[n];if(!o)return;const c=o.clone();c.traverse(m=>{if(m.isMesh){m.material=m.material.clone();if(m.material.map)m.material.map.encoding=THREE.LinearEncoding;m.material.color.set(n==='campfire-pit'?'#ffffff':'#a3948a');m.material.roughness=1;
@@ -701,7 +709,7 @@ function ruinsFrame(dt,m,h,beat,el){
 
 /* 나그네 (라이라 캐릭터 → 행님 3D 툴 → Mixamo "Sitting Laughing") — 통나무에 앉아 웃기 */
 let manMix=null;
-new THREE.GLTFLoader().load('models/wanderer-sit.json',g=>{
+lazyGLTF(['camp'],'models/wanderer-sit.json',g=>{
   const p=g.scene,S=246;p.scale.setScalar(S);const x=3.4,z=-1.1;p.position.set(x,H(CAMP.x+x,CAMP.z+z)-CAMP.y-.3,z);p.rotation.y=Math.atan2(-x,-z);
   /* 불빛이 안 닿는 등·옆에서도 형체가 보이게: 질감을 아주 약하게 스스로 빛나게 */
   p.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.emissive=new THREE.Color('#9fb0d8');m.emissiveMap=m.map;m.emissiveIntensity=.32}m.roughness=1;m.metalness=0;m.side=THREE.DoubleSide}});
@@ -711,7 +719,7 @@ new THREE.GLTFLoader().load('models/wanderer-sit.json',g=>{
 
 /* 허스키 (라이라 캐릭터, 행님 3D 툴로 변환) — 엎드려 숨 쉬기 */
 let husky=null;
-new THREE.GLTFLoader().load('models/husky-lyra.json',g=>{
+lazyGLTF(['camp'],'models/husky-lyra.json',g=>{
   const d=g.scene,S=2.6;d.scale.setScalar(S);const x=2.5,z=1.0;d.position.set(x,H(CAMP.x+x,CAMP.z+z)-CAMP.y+.262*S,z);d.rotation.y=Math.atan2(-x,-z)+.35;
   d.traverse(o=>{if(o.isMesh){o.frustumCulled=false;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const m=o.material;if(m.map){m.map.encoding=THREE.LinearEncoding;m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=.18}m.roughness=1;m.metalness=0;m.side=THREE.DoubleSide;
     /* 뼈대 없이 부위별로 움직이기: 꼬리(뒤쪽 끝) 흔들기, 머리(앞쪽 위) 끄덕이고 둘러보기 */
@@ -1218,7 +1226,7 @@ function prepGeo(g,leg){const n=g.attributes.position.count,L=new Float32Array(n
   if(leg)for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const cape=z<-.26?0:1;L[i]=sm(1.58,1.05,y)*Math.sign(x)*cape*(Math.abs(x)<.55?1:0);Hd[i]=sm(2.78,2.95,y)}
   g.setAttribute('aLeg',new THREE.BufferAttribute(L,1));g.setAttribute('aHead',new THREE.BufferAttribute(Hd,1));g.setAttribute('aSp',new THREE.BufferAttribute(S,1));return g}
 const ldJ=f=>new Promise(r=>new THREE.GLTFLoader().load(f,g=>{let geo,mat;g.scene.traverse(o=>{if(o.isMesh){geo=o.geometry;mat=o.material}});r({geo,mat})}));
-Promise.all([ldJ('models/soldier.json'),ldJ('models/shield.json')]).then(([S,H])=>{
+lazy(['gate','glory','cry','holy','victory'],()=>Promise.all([ldJ('models/soldier.json'),ldJ('models/shield.json')])).then(([S,H])=>{
   const sh=(g,s,pos,rot)=>{g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),new THREE.Vector3(s,s,s)));g.computeVertexNormals();return g};
   const fix=m=>{if(m.map)m.map.encoding=THREE.LinearEncoding;m.roughness=.7;m.metalness=.12;m.side=THREE.DoubleSide;m.emissive=new THREE.Color('#ffffff');m.emissiveMap=m.map;m.emissiveIntensity=.06;return m};
   const sGeo=prepGeo(sh(S.geo,3.4,[0,1.7,0],[0,0,0]),true),hGeo=prepGeo(sh(H.geo,1.25,[.66,1.72,.36],[0,.32,0]),false);
@@ -1831,7 +1839,7 @@ function vRoadY(z){const f=Math.min(vRoadT.length-1.001,Math.max(0,z*2)),i=Math.
  /* 마중 나온 엘프 (비파 엘프 모델에 색을 달리해서): 광장 길 양옆 두 줄 */
  WV.fans=[];for(const s of[-1,1])for(let row=0;row<2;row++)for(let i=0;i<7;i++){const z=2.5+i*2.4+row*1.2+(R()-.5)*.4,x=s*(6.6+row*1.6+(R()-.5)*.3);
   if(s<0&&row===0&&z>14)continue;/* 주인공 엘프 자리 비움 */WV.fans.push({x,z,rot:s<0?Math.PI/2+(R()-.5)*.4:-Math.PI/2+(R()-.5)*.4,t:V10.gather+R()*14,ph:R()*9,sc:.92+R()*.12})}
- new THREE.GLTFLoader().load('models/elf-pipa.json',g=>{let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
+ lazyGLTF(['victory'],'models/elf-pipa.json',g=>{let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;
   const mat=mesh.material.clone(),n=WV.fans.length,im=new THREE.InstancedMesh(mesh.geometry,mat,n);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const pal=['#ffffff','#d8f0ff','#ffe8d0','#e6ffe0','#f0e0ff','#fff6c8','#d0e8e0'];WV.fans.forEach((f,i)=>im.setColorAt(i,new THREE.Color(pal[i%pal.length])));G.add(im);WV.fanM=im})
  WV.g=G}
@@ -1952,7 +1960,7 @@ const E1={g:new THREE.Group(),ready:false};scene.add(E1.g);E1.g.visible=false;
   e.flare=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:'#e0f4ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));e.flare.position.y=1.2;e.root.add(e.flare);
   const N=26,P=new Float32Array(N*3);for(let k=0;k<N;k++)P[k*3+1]=-99;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
   e.notes=new THREE.Points(g,new THREE.PointsMaterial({map:glowT,size:.32,color:i%2?'#9fe8ff':'#ffd98a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));e.notes.frustumCulled=false;e.root.add(e.notes);e.nsd=Float32Array.from({length:N*3},Math.random);
-  new THREE.GLTFLoader().load(e.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.material.emissive=new THREE.Color('#ffffff');o.material.emissiveMap=o.material.map;o.material.emissiveIntensity=.22;o.material.needsUpdate=true}});
+  lazyGLTF(['elf'],e.f,gl=>{const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.material.emissive=new THREE.Color('#ffffff');o.material.emissiveMap=o.material.map;o.material.emissiveIntensity=.22;o.material.needsUpdate=true}});
    m.scale.setScalar(e.s);m.position.y=.5*e.s;e.pivot.add(m)})})}
 function ens1Frame(t,dt,el,on,beat,m){const ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
  const vis=on&&t>ENS[0].at-.5&&t<WARP1.at+.6;E1.g.visible=vis;if(!vis)return;
@@ -2297,7 +2305,7 @@ function frame(){
   fg.attributes.position.needsUpdate=true;fm.size=.32+h*.5;fm.opacity=.45+h*.35;
   const k=Math.min(1,Math.max(0,(energy-.35)*2.2));auU.uTime.value=el;auU.uAmp.value=0;
   skyU.top.value.copy(skyA.top).lerp(skyB.top,k);skyU.hor.value.copy(skyA.hor).lerp(skyB.hor,k);fogCol.copy(FOG_A).lerp(FOG_B,k);
-  const pk=(songs[cur]&&songs[cur][4])||'circle',P0=PLACES[pk],f=1-Math.exp(-dt*.6),dist=cc.distanceTo(P0.c);
+  const pk=(songs[cur]&&songs[cur][4])||'circle';lazyPump(pk,el);const P0=PLACES[pk],f=1-Math.exp(-dt*.6),dist=cc.distanceTo(P0.c);
   const on1=pk==='elf',tSong=TEST_T!=null?TEST_T:(audio.currentTime||0);
   {const want=pk==='victory'?6:pk==='holy'?5:pk==='gate'||pk==='glory'||pk==='cry'?4:pk==='cliff'?2:pk==='king'?3:pk==='ruins'?1:on1&&tSong>=WARP1.at?1:0;if(want!==stageK){if(want===2&&stageK<=1)warpArr=el;/* 1번 곡 → 2번 곡: 유적에서 절벽으로 워프 */stageK=want;applyStage();if(on1)cc.copy(PLACES.elf.c)}
    const wd=on1?tSong-WARP1.at:99,ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
