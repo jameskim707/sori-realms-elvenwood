@@ -140,8 +140,8 @@ const CLIFF=new THREE.Vector3(-84,0,-32);CLIFF.y=H(CLIFF.x,CLIFF.z);const OUT=ne
 const GATE=new THREE.Vector3(30,0,-175);{let gy=-99;for(let r=0;r<=50;r+=5)for(let a=0;a<6.28;a+=.3)gy=Math.max(gy,H(GATE.x+Math.cos(a)*r,GATE.z+Math.sin(a)*r));GATE.y=gy+.3}
 const CLIFF_TOP=CLIFF.y+30;let cliffW=0,eagleCamW=0;
 /* 10번 곡 둑길: 성에서 숲 쪽으로 곧게 뻗은 길 양옆을 비움 */
-const nearRoad10=(x,z,d)=>{const dx=10,dz=-150,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=x+10,pz=z-150,t=px*ux+pz*uz;return t>0&&t<185&&Math.abs(px*uz-pz*ux)<d*.35+3};
-const nearCamp=(x,z,d=24)=>Math.hypot(x-CAMP.x,z-CAMP.z)<d||Math.hypot(x-RUINS.x,z-RUINS.z)<d+4||Math.hypot(x-CLIFF.x,z-CLIFF.z)<d+12||Math.hypot(x+10,z-150)<d+70||nearRoad10(x,z,d)||Math.hypot(x-GATE.x,z-GATE.z)<d+52;
+const nearRoad10=(x,z,d)=>{const dx=10,dz=-150,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=x+10,pz=z-150,t=px*ux+pz*uz;return t>0&&t<215&&Math.abs(px*uz-pz*ux)<d*.35+3};
+const nearCamp=(x,z,d=24)=>Math.hypot(x-CAMP.x,z-CAMP.z)<d||Math.hypot(x-RUINS.x,z-RUINS.z)<d+4||Math.hypot(x-CLIFF.x,z-CLIFF.z)<d+12||Math.hypot(x+10,z-150)<d+100||nearRoad10(x,z,d)||Math.hypot(x-GATE.x,z-GATE.z)<d+52;
 {const g=new THREE.PlaneGeometry(800,800,170,170);g.rotateX(-Math.PI/2);
 const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));g.computeVertexNormals();
 scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#1a2a22',roughness:1,flatShading:true})))}
@@ -424,11 +424,11 @@ new THREE.GLTFLoader().load('models/forest.json',g=>{
   /* 루미나르 성 주변: 먼 숲으로 지평선을 채움 */
   {/* 다른 장소(원형진·야영지·유적·절벽)의 카메라 자리까지 넘어가지 않게 */
    const otherPlace=(x,z)=>Math.hypot(x,z)<40||Math.hypot(x-CAMP.x,z-CAMP.z)<36||Math.hypot(x-RUINS.x,z-RUINS.z)<40||Math.hypot(x-CLIFF.x,z-CLIFF.z)<48||Math.hypot(x-GATE.x,z-GATE.z)<80;
-   const kc={center:KING,avoid:(x,z)=>Math.hypot(x-KING.x,z-KING.z)<62||otherPlace(x,z)};
-   ['Pine_1','Pine_2'].forEach(n=>place(get(n),Math.round(70*T),66,260,1.8,3,.02,kc));
-   ['CommonTree_1','CommonTree_3'].forEach(n=>place(get(n),Math.round(30*T),64,160,1.5,2.2,.03,kc));
-   place(get('Grass_Wispy_Tall'),Math.round(160*T),20,36,.8,1.4,.18,{center:KING,yf:()=>KING.y,avoid:(x,z)=>{const dx=x-KING.x,dz=z-KING.z,t=dx*KTO.x+dz*KTO.z,lat=Math.abs(dx*KTO.z-dz*KTO.x);return Math.hypot(dx,dz)<20.5||(t>0&&lat<3.4)}});
-   place(get('Flower_4_Group'),Math.round(40*T),21,35,.8,1.2,.15,{center:KING,yf:()=>KING.y,avoid:(x,z)=>{const dx=x-KING.x,dz=z-KING.z,t=dx*KTO.x+dz*KTO.z,lat=Math.abs(dx*KTO.z-dz*KTO.x);return Math.hypot(dx,dz)<20.5||(t>0&&lat<3.4)}})}
+   const kc={center:KING,avoid:(x,z)=>Math.hypot(x-KING.x,z-KING.z)<93||otherPlace(x,z)};
+   ['Pine_1','Pine_2'].forEach(n=>place(get(n),Math.round(70*T),99,290,1.8,3,.02,kc));
+   ['CommonTree_1','CommonTree_3'].forEach(n=>place(get(n),Math.round(30*T),96,200,1.5,2.2,.03,kc));
+   place(get('Grass_Wispy_Tall'),Math.round(160*T),30,54,.8,1.4,.18,{center:KING,yf:()=>KING.y,avoid:(x,z)=>{const dx=x-KING.x,dz=z-KING.z,t=dx*KTO.x+dz*KTO.z,lat=Math.abs(dx*KTO.z-dz*KTO.x);return Math.hypot(dx,dz)<31||(t>0&&lat<5.1)}});
+   place(get('Flower_4_Group'),Math.round(40*T),31,52,.8,1.2,.15,{center:KING,yf:()=>KING.y,avoid:(x,z)=>{const dx=x-KING.x,dz=z-KING.z,t=dx*KTO.x+dz*KTO.z,lat=Math.abs(dx*KTO.z-dz*KTO.x);return Math.hypot(dx,dz)<31||(t>0&&lat<5.1)}})}
   /* 야영지 주변 풀숲 */
   const cOpt={center:CAMP};
   place(get('Grass_Wispy_Tall'),Math.round(220*T),10.5,30,.8,1.5,.18,cOpt);
@@ -866,7 +866,7 @@ new THREE.GLTFLoader().load('models/fox-walk.json',g=>{const p=g.scene,S=FS;p.sc
 const KING=new THREE.Vector3(-10,0,150);{let gy=-99;for(let r=0;r<=40;r+=4)for(let a=0;a<6.28;a+=.26)gy=Math.max(gy,H(KING.x+Math.cos(a)*r,KING.z+Math.sin(a)*r));KING.y=gy+1.5}
 const KTO=new THREE.Vector3(-KING.x,0,-KING.z).normalize(),KTOa=Math.atan2(KTO.z,KTO.x);
 /* 성 배율: 성은 원래 크기로 짓고, 다 지은 뒤 통째로 KS배 키움. KPW = 키운 뒤의 실제 위치 */
-const KS=2,KPW=(a,r,dy=0)=>new THREE.Vector3(KING.x+Math.cos(a)*r*KS,KING.y+dy,KING.z+Math.sin(a)*r*KS);const _kc0=new Set(scene.children);
+const KS=3,KPW=(a,r,dy=0)=>new THREE.Vector3(KING.x+Math.cos(a)*r*KS,KING.y+dy,KING.z+Math.sin(a)*r*KS);const _kc0=new Set(scene.children);
 const KP=(a,r,dy=0)=>new THREE.Vector3(KING.x+Math.cos(a)*r,KING.y+dy,KING.z+Math.sin(a)*r);
 const kParts=[],kWins=[],kFlags=[],kFound=[],kFlagU={uT:{value:0}};let kWallM,kW=0,kOrb,kOrbGlow,kBeam,kBeamU,kLights=[],kGlory=0;
 const crestTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d');
@@ -976,7 +976,7 @@ const ig0=t=>{const k=Math.min(1,Math.max(0,(t-151.5)/2));return t<900?k*k*(3-2*
 {const KG=new THREE.Group();KG.position.copy(KING);KG.scale.setScalar(KS);const mv=scene.children.filter(o=>!_kc0.has(o)),ps=new Set(kParts.map(p=>p.o));scene.add(KG);
  mv.forEach(o=>{scene.remove(o);o.position.sub(KING);if(ps.has(o))o.userData.by-=KING.y;KG.add(o)});kLights.forEach(k=>{k.L.distance*=KS})}
 function kingFrame(tSong,dt,el,pk,m,beat){
-  const on=pk==='king',d=cc.distanceTo(PLACES.king.c);kW+=((on&&d<28?1:0)-kW)*Math.min(1,dt*.9);
+  const on=pk==='king',d=cc.distanceTo(PLACES.king.c);kW+=((on&&d<42?1:0)-kW)*Math.min(1,dt*.9);
   const t=on?tSong:999,ss=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
   kParts.forEach(p=>{const k=Math.min(1,Math.max(0,(t-p.t0)/p.dur)),e=1-Math.pow(1-k,3);p.o.visible=k>0;p.o.position.y=p.o.userData.by-p.h*(1-e)+(k>0&&k<1?Math.sin(el*40)*.04:0)});
   const fa=ss(1,12,t)*(1-ss(60,78,t))*(t<900?1:0);kFound.forEach((f,i)=>f.material.opacity=fa*(.55+beat*.35+Math.sin(el*2+i)*.1));
@@ -1789,7 +1789,7 @@ function holyCam(t){if(hW<.002)return;const S=SHOTS9;let i=0;while(i<S.length-2&
    묶음 gV의 좌표: 원점 = 성문, +z = 성 바깥(광장·둑길 쪽), x = 옆. 광장 끝 z=19, 그 너머로 둑길이 내려감 */
 const V10={army:16,gather:44,parade:68,rest:100,resume:108,raise:144,halt:148,finale:152,end:200};
 let vW=0,vMorn=0;const WV={ready:false,cd:0,bi:0,planted:0};
-const gV=new THREE.Group();gV.position.copy(KPW(KTOa,18));gV.rotation.y=Math.atan2(KTO.x,KTO.z);scene.add(gV);gV.visible=false;
+const VSC=.82;/* 10번 곡 병사·엘프 배율 */const gV=new THREE.Group();gV.position.copy(KPW(KTOa,18));gV.rotation.y=Math.atan2(KTO.x,KTO.z);scene.add(gV);gV.visible=false;
 const VP=(x,y,z)=>gV.localToWorld(new THREE.Vector3(x,y,z));
 /* 둑길 높이: 광장(z<19)은 0, 그 너머는 땅까지 곧게 내려감 */
 const vRoadEnd=130,VPE=38;let vGroundEnd=0;{gV.updateMatrixWorld(true);const p=VP(0,0,vRoadEnd);vGroundEnd=H(p.x,p.z)-gV.position.y}
@@ -1868,11 +1868,11 @@ function victory10Frame(t,dt,el,on,beat,m){
  const morn=ss(0,30,t);vMorn=w*(.55+morn*.45+fin*.2);_vc.set('#2e3a6a').lerp(T9c.set('#5f86c4'),morn).lerp(T9c.set('#7aa0d8'),fin);skyU.top.value.lerp(_vc,w);
  _vc.set('#8a6a78').lerp(T9c.set('#f2c28a'),morn).lerp(T9c.set('#ffd9a0'),fin);skyU.hor.value.lerp(_vc,w);fogCol.lerp(T9c.set('#c8a888'),w*.6);
  /* 등불: 성문에서 바깥으로 하나씩 */
- X.lamps.forEach(L=>{const k=ss(L.t,L.t+1,t);L.gl.material.opacity=w*k*(.55+beat*.15+fin*.2);L.cap.material.color.set('#2a2014').lerp(T9c.set('#ffe0a0'),k)});
+ X.lamps.forEach(L=>{const k=ss(L.t,L.t+1,t);L.gl.material.opacity=w*k*(.38+beat*.1+fin*.12);L.cap.material.color.set('#2a2014').lerp(T9c.set('#ffe0a0'),k)});
  /* 마중 엘프 */
  if(X.fanM){const dm=new THREE.Object3D(),SP=X.spark.geometry.attributes.position.array,Sd=X.sparkSd;let si=0;
   X.fans.forEach((f,i)=>{const k=ss(f.t,f.t+1.2,t),bob=Math.sin(el*1.5+f.ph)*.03+(fin?Math.abs(Math.sin(el*4+f.ph))*.12*fin:0);
-   dm.position.set(f.x,1.5*f.sc+bob,f.z);dm.rotation.set(0,f.rot+Math.sin(el*.4+f.ph)*.08,0);dm.scale.set(ELF_S*f.sc*k+1e-4,ELF_S*f.sc*(.3+.7*k)*k+1e-4,ELF_S*f.sc*k+1e-4);dm.updateMatrix();X.fanM.setMatrixAt(i,dm.matrix);
+   dm.position.set(f.x,1.5*f.sc*VSC+bob,f.z);dm.rotation.set(0,f.rot+Math.sin(el*.4+f.ph)*.08,0);dm.scale.set(ELF_S*VSC*f.sc*k+1e-4,ELF_S*VSC*f.sc*(.3+.7*k)*k+1e-4,ELF_S*VSC*f.sc*k+1e-4);dm.updateMatrix();X.fanM.setMatrixAt(i,dm.matrix);
    const a=t-f.t;if(a>-.2&&a<2.2)for(let j=0;j<40&&si<SP.length/3;j++,si++){const u=Math.max(0,a)/2.2;SP[si*3]=f.x+(Sd[si*3]-.5)*1.4*(1+u);SP[si*3+1]=Sd[si*3+1]*3.4+u*2.5;SP[si*3+2]=f.z+(Sd[si*3+2]-.5)*1.4*(1+u)}});
   for(;si<SP.length/3;si++)SP[si*3+1]=-99;X.spark.geometry.attributes.position.needsUpdate=true;X.spark.material.opacity=w;X.fanM.instanceMatrix.needsUpdate=true}
  /* 군대 행진 */
@@ -1880,7 +1880,7 @@ function victory10Frame(t,dt,el,on,beat,m){
  if(X.ready){const dm=new THREE.Object3D(),HID=new THREE.Matrix4().makeScale(0,0,0),TP=X.tips.geometry.attributes.position.array;
   X.sol.forEach((s,i)=>{const z=zh+s.off,y=vRoadY(z),cheer=fin*Math.max(0,Math.sin(el*3.2+s.ph))*.12;
    X.m.forEach(o=>o.W.array[i]+=((moving?1:0)-o.W.array[i])*Math.min(1,dt*6));
-   dm.position.set(s.x,y+cheer,z);dm.rotation.set(0,Math.PI,0);dm.scale.setScalar(s.s);dm.updateMatrix();
+   dm.position.set(s.x,y+cheer,z);dm.rotation.set(0,Math.PI,0);dm.scale.setScalar(s.s*VSC);dm.updateMatrix();
    X.m[0].m.setMatrixAt(i,dm.matrix);X.m[1].m.setMatrixAt(i,s.gen?HID:dm.matrix);X.m[2].m.setMatrixAt(i,s.gen?HID:dm.matrix);
    if(s.gen){X.gz=z;X.gy=y;TP[i*3+1]=-99}else{_vv.set(-.67,5.45+fin*1.25,.22).applyMatrix4(dm.matrix);TP[i*3]=_vv.x;TP[i*3+1]=_vv.y;TP[i*3+2]=_vv.z}});
   X.m.forEach(o=>{o.m.instanceMatrix.needsUpdate=true;o.W.needsUpdate=true});X.tips.geometry.attributes.position.needsUpdate=true;X.tips.material.opacity=w*fin*(.7+beat*.5);
@@ -1907,7 +1907,7 @@ function victory10Frame(t,dt,el,on,beat,m){
     P[i*3]=B.c.x+D[i*3]*r;P[i*3+1]=B.c.y+D[i*3+1]*r-a*a*1.2;P[i*3+2]=B.c.z+D[i*3+2]*r;const tw=.6+.4*Math.sin(el*20+j);C[i*3]=B.col.r*f*tw;C[i*3+1]=B.col.g*f*tw;C[i*3+2]=B.col.b*f*tw}});
   X.fw.geometry.attributes.position.needsUpdate=true;X.fw.geometry.attributes.color.needsUpdate=true;X.fwL.intensity=w*Math.min(3,lit*2.5);X.fwL.position.set(0,30,30)}
  /* 성: 피날레에 성 전체가 빛남 (5번 곡 장면이 끝난 상태 위에 덧칠) */
- if(on){const g=fin*(.8+beat*.4);kWallM.emissiveIntensity+=g*.55;kOrbGlow.material.opacity=Math.min(1.5,kOrbGlow.material.opacity+g*.6);kOrbGlow.scale.setScalar(16+g*14);kGlory=Math.max(kGlory,fin)}}
+ if(on){const g=fin*(.8+beat*.4);kWallM.emissiveIntensity+=g*.25;kOrbGlow.material.opacity=Math.min(1.1,kOrbGlow.material.opacity+g*.3);kOrbGlow.scale.setScalar(14+g*5);kGlory=Math.max(kGlory,fin*.45)}}
 /* 10번 곡 카메라 (gV 기준). rel:1 이면 z가 군대 맨 앞(vHead) 기준. 주인공 엘프는 약 (-9.5,0,15) */
 const SHOTS10=[
   {t:0,     p:[-3,3.2,-3],    l:[0,2.6,40]},            // 성문 안쪽에서 텅 빈 광장 길: 등불이 하나씩 켜짐
@@ -1924,8 +1924,8 @@ const SHOTS10=[
   {t:80,    p:[-5,2.6,-7],    l:[0,2.6,4],rel:1},
   {t:86,    p:[10,7,4],       l:[0,2,4],rel:1,cut:1},    // 옆 위에서
   {t:96,    p:[7,9,14],       l:[0,2,4],rel:1},
-  {t:96.01, p:[0,13,-5],      l:[0,2,38],cut:1},         // 성벽 높이에서 꽃잎 날리는 광장
-  {t:100,   p:[0,12,-4],      l:[0,2,36]},
+  {t:96.01, p:[0,24,7],       l:[0,2,42],cut:1},         // 성벽 높이에서 꽃잎 날리는 광장
+  {t:100,   p:[0,23,8],       l:[0,2,40]},
   {t:100.01,p:[-6.2,2.2,13.2],l:[-9.5,2,15.2],cut:1},   // 쉼: 엘프와 여우가 바라봄
   {t:108,   p:[-6.8,2.5,13.6],l:[-9.5,2,15.3]},
   {t:108.01,p:[-14,9,-6],     l:[0,8,8],rel:1,cut:1},    // 다시 행진 + 빛 폭죽
@@ -1938,15 +1938,15 @@ const SHOTS10=[
   {t:147.6, p:[3,2.3,1.5],    l:[0,3.2,5.6]},
   {t:147.61,p:[-6,4.2,4],     l:[0,1.2,6.5],cut:1},        // 칼을 땅에 꽂음 → 정적
   {t:151.9, p:[-5.6,4,4.4],   l:[0,1.2,6.5]},
-  {t:151.91,p:[-4,6,2],       l:[0,5,40],cut:1},         // 피날레: 성문 위에서 군대와 폭죽
-  {t:162,   p:[4,9,3],        l:[0,9,40]},
-  {t:162.01,p:[42,30,-6],     l:[0,6,18],cut:1},         // 빛나는 성 옆에서
-  {t:174,   p:[46,34,4],      l:[0,6,14]},
-  {t:174.01,p:[-18,7,44],     l:[0,10,-12],cut:1},       // 둑길에서 돌아보는 성과 하늘
-  {t:186,   p:[-10,12,60],    l:[0,12,-8]},
-  {t:188,   p:[0,40,70],      l:[0,8,0],cut:1},          // 하늘로 멀어짐
-  {t:200,   p:[0,85,105],     l:[0,8,-10]},
-  {t:999,   p:[0,85,105],     l:[0,8,-10]}];
+  {t:151.91,p:[-4,6,7],       l:[0,5,40],cut:1},         // 피날레: 성문 위에서 군대와 폭죽
+  {t:162,   p:[4,9,8],        l:[0,9,40]},
+  {t:162.01,p:[78,40,40],     l:[0,14,-10],cut:1},         // 빛나는 성 옆에서
+  {t:174,   p:[84,46,52],     l:[0,14,-14]},
+  {t:174.01,p:[-18,9,60],     l:[0,18,-12],cut:1},       // 둑길에서 돌아보는 성과 하늘
+  {t:186,   p:[-10,14,78],    l:[0,18,-8]},
+  {t:188,   p:[0,55,95],      l:[0,12,-10],cut:1},          // 하늘로 멀어짐
+  {t:200,   p:[0,110,140],    l:[0,12,-20]},
+  {t:999,   p:[0,110,140],    l:[0,12,-20]}];
 const v10p=new THREE.Vector3(),v10l=new THREE.Vector3(),v10a=new THREE.Vector3();
 function victoryCam(t){if(vW<.002)return;const S=SHOTS10;let i=0;while(i<S.length-2&&t>=S[i+1].t)i++;const a=S[i],b=S[i+1];let k=b.cut?0:Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t)));k=k*k*(3-2*k);
   const zh=vHead(t),A=(s,arr,o)=>o.fromArray(arr).add(_vv.set(0,0,s.rel?zh:0));
@@ -2299,7 +2299,7 @@ const skyA={top:new THREE.Color('#25295a'),hor:new THREE.Color('#25295a')},skyB=
 
 /* ---------- 루프 ---------- */
 const clock=new THREE.Clock();let el=0;const FOG_A=new THREE.Color('#151a30'),FOG_B=new THREE.Color('#14263a'),FOG_C=new THREE.Color('#24171a');
-const PLACES={circle:{c:new THREE.Vector3(0,0,0),R:40,h:9,ly:3.5},elf:{c:new THREE.Vector3(0,0,4.6),R:8.8,h:3.2,ly:2.3,arc:.85,face:Math.PI/2-.35},camp:{c:CAMP.clone(),R:18,h:6,ly:1.3},ruins:{c:RUINS.clone(),R:23,h:7.5,ly:2.8},cliff:{c:STAGES[2].elf.clone(),R:7.5,h:4,ly:1.7,arc:.45,face:STAGES[2].face},king:{c:KING.clone(),R:120,h:44,ly:16},gate:{c:GP(0,0,-10),R:92,h:26,ly:22,arc:.35,face:GOa+Math.PI}};PLACES.glory=PLACES.gate;PLACES.cry=PLACES.gate;PLACES.holy={c:WAR.clone().add(new THREE.Vector3(0,6,0)),R:60,h:20,ly:5};PLACES.victory={c:VP(0,4,20),R:50,h:20,ly:5};window.__P=PLACES;window.__fox=()=>fox?[fox.position.toArray().map(v=>+v.toFixed(2)),fox.visible,fW.mode,+fW.a.toFixed(2)]:null;const FOG_R=new THREE.Color('#0f2530');
+const PLACES={circle:{c:new THREE.Vector3(0,0,0),R:40,h:9,ly:3.5},elf:{c:new THREE.Vector3(0,0,4.6),R:8.8,h:3.2,ly:2.3,arc:.85,face:Math.PI/2-.35},camp:{c:CAMP.clone(),R:18,h:6,ly:1.3},ruins:{c:RUINS.clone(),R:23,h:7.5,ly:2.8},cliff:{c:STAGES[2].elf.clone(),R:7.5,h:4,ly:1.7,arc:.45,face:STAGES[2].face},king:{c:KING.clone(),R:180,h:66,ly:24},gate:{c:GP(0,0,-10),R:92,h:26,ly:22,arc:.35,face:GOa+Math.PI}};PLACES.glory=PLACES.gate;PLACES.cry=PLACES.gate;PLACES.holy={c:WAR.clone().add(new THREE.Vector3(0,6,0)),R:60,h:20,ly:5};PLACES.victory={c:VP(0,4,20),R:50,h:20,ly:5};window.__P=PLACES;window.__fox=()=>fox?[fox.position.toArray().map(v=>+v.toFixed(2)),fox.visible,fW.mode,+fW.a.toFixed(2)]:null;const FOG_R=new THREE.Color('#0f2530');
 const cc=new THREE.Vector3();let cR=40,ch=9,cly=3.5,bs=.75,camA=0,camW=.18;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?70:55;camera.updateProjectionMatrix();if(typeof composer!=='undefined'){composer.setPixelRatio(Math.min(devicePixelRatio,small?1:1.5));composer.setSize(w,h);if(typeof filmPass!=='undefined')filmPass.uniforms.uRes.value.set(w,h)}}
 const composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));
@@ -2387,9 +2387,9 @@ function frame(){
    bannerU.uT.value=el;cliffLights.forEach((c,i)=>{c.L.intensity=c.base*cW*(1+(c.lamp?Math.sin(el*7.3)*.08+Math.sin(el*13.1)*.05:Math.sin(el*1.3)*.15+m*.5));if(c.lamp)c.lamp.material.emissiveIntensity=1.1*(1+Math.sin(el*7.3)*.12+Math.sin(el*13.1)*.07)});crystalMats.forEach((mm,i)=>mm.emissiveIntensity=.7+h*.9+Math.sin(el*.9+i)*.15);
    vlU.uOn.value=c2.vlOn>=0?c2.vlOn*cW:.55*cW;vlU.uT.value=el;scene.fog.density=.014-cW*.009-kW*.008-gW*.007-hW*.008-vW*.008}fogCol.lerp(FOG_R,Math.max(0,1-cc.distanceTo(RUINS)/40)*.6);
   {const W=sc1W.v,dk=W*(1-sc1.wake)*.75,wm=W*sc1.warm;fogCol.lerp(DARK1,dk).lerp(WARM1,wm*.6);skyU.top.value.lerp(DARK1,dk*.8).lerp(WARMSKY,wm*.5);skyU.hor.value.lerp(DARK1,dk*.6).lerp(WARMSKY,wm*.7);
-   hemi.intensity=.55*(1-dk*.6)+wm*.12+g7Dawn*.35+vW*.3;moon.intensity=.45*(1-dk*.5);backdrop.material.color.set('#8a8fb0').multiplyScalar(1-dk*.6+wm*.2).lerp(DAWN.bk,Math.max(g7Dawn*.55,vMorn*.75));
+   hemi.intensity=.55*(1-dk*.6)+wm*.12+g7Dawn*.35+vW*.1+kW*.22;moon.intensity=.45*(1-dk*.5)+kW*.2;backdrop.material.color.set('#8a8fb0').multiplyScalar(1-dk*.6+wm*.2).lerp(DAWN.bk,Math.max(g7Dawn*.55,vMorn*.5)).multiplyScalar(1+kW*.35);
    fm.opacity*=1-W+W*(.15+.85*sc1.wake);ring1.material.opacity*=(1-W*.65)*(1-dk*.8+wm*.3);crystal.material.emissiveIntensity*=(1-W*.6)*(1-dk*.7);cLight.intensity*=(1-W*.4)*(1-dk*.7);crystal.scale.copy(crystalBase).multiplyScalar(1-W*.12);crystal.position.y+=W*.6;/* 엘프 머리 위로 수정·고리가 화면에 들어오게 */fm.size*=1-W+W*(.6+.4*sc1.wake)+wm*.3;gyroMats.forEach((g,i)=>g.emissiveIntensity=crystal.material.emissiveIntensity*(.6-i*.12))}
-  bs+=((.72+m*.35+beat*.18)*(1-sc1W.v*(1-sc1.wake)*.4)+sc1W.v*sc1.warm*.35-bs)*Math.min(1,dt*4);bloom.strength=bs;{/* 1번 곡: 카메라와 엘프 사이를 가리는 돌기둥은 잠깐 숨김 */const c=camera.position,t=elf?elf.position:cc,dx=t.x-c.x,dz=t.z-c.z,L2=dx*dx+dz*dz||1;
+  bs+=((.72+m*.35+beat*.18)*(1-sc1W.v*(1-sc1.wake)*.4)+sc1W.v*sc1.warm*.35-bs)*Math.min(1,dt*4);bloom.strength=bs*(1-vW*.3);{/* 1번 곡: 카메라와 엘프 사이를 가리는 돌기둥은 잠깐 숨김 */const c=camera.position,t=elf?elf.position:cc,dx=t.x-c.x,dz=t.z-c.z,L2=dx*dx+dz*dz||1;
    boxStones.forEach(g=>{const sx=g.position.x-c.x,sz=g.position.z-c.z,u=(sx*dx+sz*dz)/L2,px=sx-u*dx,pz=sz-u*dz;g.visible=!(u>-.05&&u<.97&&px*px+pz*pz<2.6*2.6)})}
   filmPass.uniforms.uT.value=reduce?0:el;filmPass.uniforms.uWarm.value=Math.max(sc1W.v*sc1.warm,kGlory,g7Dawn*.8);composer.render();ui();requestAnimationFrame(frame)}
 
