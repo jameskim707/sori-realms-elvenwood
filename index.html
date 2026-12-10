@@ -1941,10 +1941,10 @@ function victoryCam(t){if(vW<.002)return;const S=SHOTS10;let i=0;while(i<S.lengt
   const w=Math.min(1,vW*1.4);camera.position.lerp(P,w);const D=new THREE.Vector3();camera.getWorldDirection(D);D.multiplyScalar(10).add(camera.position);camera.lookAt(D.lerp(L,w))}
 /* ---------- 1번 곡: 엘프 합주단 — 1:24, 1:43에 빛기둥을 타고 나타나 엘프 곁에 앉아 함께 연주 ----------
    하프·비파(앉음)·바이올린·피리(서 있음). 2:28 워프 때 빛으로 함께 사라짐 */
-const ENS=[{f:'models/elf-harp.glb',  at:84.0, a:2.0,  r:4.0,s:1.9, turn:.75,pt:[.2,1.2,.1]},
-           {f:'models/elf-pipa-sit.glb',at:84.7,a:-1.75,r:3.3,s:1.7, turn:0,  pt:[.15,.85,.25]},
-           {f:'models/elf-violin.glb', at:103.0,a:-2.4, r:3.8,s:1.85,turn:-.1,pt:[.3,1.45,.2]},
-           {f:'models/elf-flute2.glb', at:103.7,a:2.6,  r:5.0,s:2.9, turn:.1, pt:[-.45,2.6,.2]}];
+const ENS=[{f:'models/elf-harp.json',  at:84.0, a:2.0,  r:4.0,s:1.9, turn:.75,pt:[.2,1.2,.1]},
+           {f:'models/elf-pipa-sit.json',at:84.7,a:-1.75,r:3.3,s:1.7, turn:0,  pt:[.15,.85,.25]},
+           {f:'models/elf-violin.json', at:103.0,a:-2.4, r:3.8,s:1.85,turn:-.1,pt:[.3,1.45,.2]},
+           {f:'models/elf-flute2.json', at:103.7,a:2.6,  r:5.0,s:2.9, turn:.1, pt:[-.45,2.6,.2]}];
 const E1={g:new THREE.Group(),ready:false};scene.add(E1.g);E1.g.visible=false;
 {const glowT=WV.glowT,colM=new THREE.MeshBasicMaterial({map:glowT,color:'#bfe6ff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
  ENS.forEach((e,i)=>{e.ph=i*1.7;e.root=new THREE.Group();E1.g.add(e.root);e.pivot=new THREE.Group();e.root.add(e.pivot);
